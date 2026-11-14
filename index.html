@@ -1,1009 +1,340 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-brand="mascot">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Onvoice — Perfect Memory, Ambient Intelligence</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onvoice: talk, and it gets done</title>
+<meta name="description" content="Onvoice listens to your real conversations, remembers them, and acts on them. Private, because your memory lives on your iPhone.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101415" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Onvoice: talk, and it gets done">
+<meta property="og:description" content="It listens to your real conversations, remembers them, and acts on them. Private, because your memory lives on your iPhone.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://onvoice.org/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
-<style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-:root {
-  --white: #FFFFFF;
-  --off: #F4FAFA;
-  --light: #E6F7F7;
-  --cyan: #00C2C7;
-  --cyan-dim: #00A8AD;
-  --cyan-pale: #B2ECEE;
-  --cyan-ghost: rgba(0,194,199,0.08);
-  --ink: #0C1E1E;
-  --ink-mid: #2A3D3D;
-  --muted: #6B8888;
-  --border: rgba(0,194,199,0.18);
-  --border-soft: rgba(0,194,199,0.09);
-}
-
-html { scroll-behavior: smooth; }
-
-body {
-  font-family: 'Syne', sans-serif;
-  background: var(--white);
-  color: var(--ink);
-  overflow-x: hidden;
-}
-
-/* ── NAV ── */
-nav {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 1.5rem 5rem;
-  transition: background 0.4s, box-shadow 0.4s;
-}
-nav.scrolled {
-  background: rgba(255,255,255,0.9);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 1px 0 var(--border);
-}
-.nav-logo {
-  font-size: 1.3rem; font-weight: 600; letter-spacing: -0.02em;
-  color: var(--ink); text-decoration: none;
-  display: flex; align-items: center; gap: 0.5rem;
-}
-.logo-dot {
-  width: 8px; height: 8px; border-radius: 50%;
-  background: var(--cyan);
-  animation: logopulse 2.5s ease-in-out infinite;
-}
-@keyframes logopulse {
-  0%,100% { box-shadow: 0 0 0 0 rgba(0,194,199,0.5); }
-  50% { box-shadow: 0 0 0 6px rgba(0,194,199,0); }
-}
-.nav-links { display: flex; gap: 2.5rem; list-style: none; }
-.nav-links a {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
-  color: var(--muted); text-decoration: none; transition: color 0.2s;
-}
-.nav-links a:hover { color: var(--cyan); }
-.nav-cta {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;
-  background: var(--cyan); color: var(--white);
-  border: none; padding: 0.65rem 1.6rem;
-  border-radius: 2px; cursor: pointer;
-  transition: background 0.2s, transform 0.15s;
-}
-.nav-cta:hover { background: var(--cyan-dim); transform: translateY(-1px); }
-
-/* ── HERO ── */
-.hero {
-  min-height: 100vh;
-  display: grid; grid-template-columns: 1fr 1fr;
-  align-items: center;
-  padding: 8rem 5rem 5rem;
-  gap: 4rem;
-  position: relative;
-  overflow: hidden;
-  background: var(--white);
-}
-
-/* Radial cyan background glow */
-.hero::before {
-  content: '';
-  position: absolute;
-  top: -20%; right: -10%;
-  width: 70vw; height: 80vh;
-  background: radial-gradient(ellipse at 60% 30%, rgba(0,194,199,0.12) 0%, rgba(0,194,199,0.04) 40%, transparent 70%);
-  pointer-events: none;
-}
-
-/* Grid lines */
-.hero-grid {
-  position: absolute; inset: 0; pointer-events: none;
-  background-image:
-    linear-gradient(var(--border-soft) 1px, transparent 1px),
-    linear-gradient(90deg, var(--border-soft) 1px, transparent 1px);
-  background-size: 80px 80px;
-  mask-image: radial-gradient(ellipse 80% 80% at 70% 40%, black 0%, transparent 70%);
-}
-
-.hero-left { position: relative; z-index: 2; }
-
-.hero-badge {
-  display: inline-flex; align-items: center; gap: 0.6rem;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
-  color: var(--cyan);
-  border: 1px solid var(--border);
-  padding: 0.45rem 1rem; border-radius: 100px;
-  background: var(--cyan-ghost);
-  margin-bottom: 2.5rem;
-  opacity: 0; animation: fadeUp 0.7s 0.1s forwards;
-}
-.badge-blink {
-  width: 6px; height: 6px; border-radius: 50%; background: var(--cyan);
-  animation: blink 1.2s step-end infinite;
-}
-@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
-
-.hero-headline {
-  font-size: clamp(3rem, 4.5vw, 5rem);
-  font-weight: 700; line-height: 1.04;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-  opacity: 0; animation: fadeUp 0.8s 0.25s forwards;
-}
-.hero-headline .accent {
-  color: var(--cyan);
-  font-style: italic;
-  font-family: 'Lora', serif;
-  font-weight: 400;
-}
-
-.hero-sub {
-  margin-top: 2rem;
-  font-size: 1.1rem; font-weight: 400; line-height: 1.7;
-  color: var(--muted); max-width: 440px;
-  opacity: 0; animation: fadeUp 0.8s 0.4s forwards;
-}
-
-.hero-actions {
-  margin-top: 3rem; display: flex; gap: 1rem; align-items: center;
-  opacity: 0; animation: fadeUp 0.8s 0.55s forwards;
-}
-.btn-primary {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
-  background: var(--cyan); color: var(--white);
-  border: none; padding: 1rem 2.2rem; border-radius: 2px;
-  cursor: pointer; transition: background 0.2s, transform 0.15s;
-}
-.btn-primary:hover { background: var(--cyan-dim); transform: translateY(-1px); }
-.btn-outline {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
-  background: transparent; color: var(--ink);
-  border: 1px solid rgba(12,30,30,0.2); padding: 1rem 2.2rem; border-radius: 2px;
-  cursor: pointer; transition: border-color 0.2s, color 0.2s;
-}
-.btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
-
-.hero-social {
-  margin-top: 3.5rem; display: flex; align-items: center; gap: 1.5rem;
-  opacity: 0; animation: fadeUp 0.8s 0.7s forwards;
-}
-.hero-social-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted);
-}
-.avatar-stack { display: flex; }
-.avatar {
-  width: 32px; height: 32px; border-radius: 50%;
-  border: 2px solid var(--white);
-  margin-left: -8px; background: var(--cyan-pale);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 0.7rem; font-weight: 600; color: var(--ink);
-}
-.avatar:first-child { margin-left: 0; }
-
-/* Hero right — Note card mockup */
-.hero-right {
-  position: relative; z-index: 2;
-  opacity: 0; animation: fadeUp 0.9s 0.5s forwards;
-}
-
-.note-card {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 2rem;
-  box-shadow: 0 8px 40px rgba(0,194,199,0.1), 0 2px 8px rgba(0,0,0,0.04);
-  position: relative;
-  max-width: 480px;
-}
-.note-card::before {
-  content: '';
-  position: absolute; top: 0; left: 0; right: 0;
-  height: 3px; border-radius: 12px 12px 0 0;
-  background: linear-gradient(90deg, var(--cyan), rgba(0,194,199,0.3));
-}
-.note-header {
-  display: flex; justify-content: space-between; align-items: flex-start;
-  margin-bottom: 1.5rem;
-}
-.note-meta {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
-}
-.note-meta strong { display: block; color: var(--cyan); margin-bottom: 2px; }
-.note-status {
-  display: flex; align-items: center; gap: 0.4rem;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.6rem; color: var(--cyan);
-  background: var(--cyan-ghost); border: 1px solid var(--border);
-  padding: 0.25rem 0.6rem; border-radius: 100px;
-}
-.note-status-dot {
-  width: 5px; height: 5px; border-radius: 50%; background: var(--cyan);
-  animation: blink 1.2s step-end infinite;
-}
-
-.note-title {
-  font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em;
-  color: var(--ink); margin-bottom: 1rem;
-}
-
-.note-body {
-  font-family: 'Lora', serif;
-  font-size: 0.92rem; line-height: 1.75; color: var(--ink-mid);
-  margin-bottom: 1.5rem;
-}
-
-.note-tags {
-  display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.5rem;
-}
-.tag {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase;
-  background: var(--cyan-ghost); border: 1px solid var(--border);
-  color: var(--cyan); padding: 0.25rem 0.6rem; border-radius: 4px;
-}
-
-.note-actions-inline {
-  display: flex; gap: 0.75rem; padding-top: 1rem;
-  border-top: 1px solid var(--border-soft);
-}
-.note-action {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase;
-  color: var(--muted); background: none; border: none; cursor: pointer;
-  padding: 0.3rem 0.6rem; transition: color 0.2s;
-}
-.note-action:hover { color: var(--cyan); }
-
-/* Floating mini cards */
-.float-card {
-  position: absolute;
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  box-shadow: 0 4px 20px rgba(0,194,199,0.12);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.62rem; letter-spacing: 0.08em;
-}
-.float-card-1 {
-  top: -1.5rem; right: -2rem;
-  animation: float1 4s ease-in-out infinite;
-}
-.float-card-2 {
-  bottom: 1rem; right: -2.5rem;
-  animation: float2 5s ease-in-out infinite;
-}
-@keyframes float1 {
-  0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)}
-}
-@keyframes float2 {
-  0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)}
-}
-.float-label { color: var(--muted); margin-bottom: 0.2rem; font-size: 0.55rem; text-transform: uppercase; letter-spacing: 0.12em; }
-.float-value { color: var(--cyan); font-weight: 600; font-size: 0.85rem; }
-
-/* Waveform inside card */
-.mini-wave {
-  display: flex; align-items: center; gap: 2px;
-  margin: 1rem 0;
-}
-.wbar {
-  width: 2px; border-radius: 1px; background: var(--cyan);
-  animation: wv var(--d, 1s) ease-in-out infinite;
-  animation-delay: var(--dl, 0s);
-  opacity: 0.6;
-}
-@keyframes wv {
-  0%,100%{height:var(--mn,3px);opacity:0.3} 50%{height:var(--mx,16px);opacity:1}
-}
-
-@keyframes fadeUp {
-  from{opacity:0;transform:translateY(18px)}
-  to{opacity:1;transform:translateY(0)}
-}
-
-/* ── HOW ── */
-.how-section {
-  padding: 8rem 5rem;
-  background: var(--off);
-  border-top: 1px solid var(--border-soft);
-}
-.section-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
-  color: var(--cyan); margin-bottom: 1.25rem;
-}
-.section-title {
-  font-size: clamp(2rem, 3.5vw, 3.5rem);
-  font-weight: 700; letter-spacing: -0.03em; line-height: 1.1;
-  color: var(--ink); max-width: 600px; margin-bottom: 5rem;
-}
-.section-title em {
-  font-family: 'Lora', serif; font-style: italic; font-weight: 400; color: var(--cyan);
-}
-
-.steps {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
-  border: 1px solid var(--border);
-}
-.step {
-  padding: 3rem 2.5rem;
-  border-right: 1px solid var(--border);
-  background: var(--white);
-  position: relative;
-  transition: background 0.3s;
-}
-.step:last-child { border-right: none; }
-.step:hover { background: var(--cyan-ghost); }
-
-.step-num {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.62rem; letter-spacing: 0.2em; color: var(--cyan);
-  margin-bottom: 2rem;
-}
-.step-icon {
-  width: 44px; height: 44px; margin-bottom: 1.5rem;
-  display: flex; align-items: center; justify-content: center;
-}
-.step-icon svg { width: 100%; height: 100%; }
-.step-title {
-  font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em;
-  color: var(--ink); margin-bottom: 0.75rem;
-}
-.step-body {
-  font-family: 'Lora', serif;
-  font-size: 0.95rem; line-height: 1.7; color: var(--muted); font-weight: 400;
-}
-
-/* ── NOTES SHOWCASE ── */
-.notes-section {
-  padding: 8rem 5rem;
-  background: var(--white);
-}
-.notes-intro {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center;
-  margin-bottom: 5rem;
-}
-.notes-list {
-  display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;
-}
-.showcase-card {
-  border: 1px solid var(--border);
-  border-radius: 8px; padding: 1.75rem;
-  background: var(--off);
-  transition: border-color 0.3s, box-shadow 0.3s;
-  position: relative; overflow: hidden;
-}
-.showcase-card::after {
-  content: '';
-  position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, var(--cyan), transparent);
-  transform: scaleX(0); transform-origin: left;
-  transition: transform 0.3s;
-}
-.showcase-card:hover { border-color: var(--cyan); box-shadow: 0 4px 24px rgba(0,194,199,0.1); }
-.showcase-card:hover::after { transform: scaleX(1); }
-
-.card-time {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--cyan); margin-bottom: 0.5rem;
-}
-.card-title {
-  font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em;
-  color: var(--ink); margin-bottom: 0.6rem;
-}
-.card-body {
-  font-family: 'Lora', serif;
-  font-size: 0.85rem; line-height: 1.65; color: var(--muted);
-}
-.card-tags { display: flex; gap: 0.35rem; margin-top: 1rem; flex-wrap: wrap; }
-
-/* ── FEATURES STRIP ── */
-.features-strip {
-  background: var(--ink);
-  padding: 8rem 5rem;
-  color: var(--white);
-}
-.features-strip .section-label { color: var(--cyan); }
-.features-strip .section-title { color: var(--white); }
-
-.features-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem;
-}
-.feat {
-  border-top: 1px solid rgba(255,255,255,0.1);
-  padding-top: 2rem;
-}
-.feat-icon {
-  width: 36px; height: 36px; border-radius: 6px;
-  background: var(--cyan-ghost); border: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: center;
-  margin-bottom: 1.25rem;
-  font-size: 1rem;
-}
-.feat-title {
-  font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em;
-  color: var(--white); margin-bottom: 0.6rem;
-}
-.feat-body {
-  font-family: 'Lora', serif;
-  font-size: 0.9rem; line-height: 1.7; color: rgba(255,255,255,0.5);
-}
-
-/* ── TIMELINE ── */
-.timeline-section {
-  padding: 8rem 5rem;
-  background: var(--off);
-}
-.timeline {
-  margin-top: 4rem; position: relative;
-  padding-left: 2rem;
-  border-left: 1px solid var(--border);
-}
-.tl-item {
-  margin-bottom: 3rem; padding-left: 2.5rem; position: relative;
-}
-.tl-item::before {
-  content: '';
-  position: absolute; left: -2.5rem; top: 0.4rem;
-  transform: translateX(-50%);
-  width: 9px; height: 9px; border-radius: 50%;
-  background: var(--white); border: 2px solid var(--cyan);
-}
-.tl-time {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase;
-  color: var(--cyan); margin-bottom: 0.4rem;
-}
-.tl-title { font-size: 1rem; font-weight: 600; color: var(--ink); margin-bottom: 0.4rem; }
-.tl-body {
-  font-family: 'Lora', serif; font-size: 0.9rem; line-height: 1.65; color: var(--muted);
-}
-
-.timeline-wrap {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: flex-start;
-}
-
-/* ── SOCIAL PROOF ── */
-.proof-section {
-  padding: 6rem 5rem;
-  background: var(--white);
-  border-top: 1px solid var(--border-soft);
-  border-bottom: 1px solid var(--border-soft);
-}
-.proof-grid {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin-top: 4rem;
-}
-.proof-stat {
-  text-align: center; padding: 2.5rem; border: 1px solid var(--border); border-radius: 8px;
-  transition: border-color 0.3s;
-}
-.proof-stat:hover { border-color: var(--cyan); }
-.proof-num {
-  font-size: 2.8rem; font-weight: 700; letter-spacing: -0.04em;
-  color: var(--cyan); line-height: 1;
-}
-.proof-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase;
-  color: var(--muted); margin-top: 0.75rem;
-}
-
-/* ── CTA ── */
-.cta-section {
-  padding: 10rem 5rem; text-align: center;
-  background: var(--white); position: relative; overflow: hidden;
-}
-.cta-bg {
-  position: absolute; top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: 800px; height: 400px;
-  background: radial-gradient(ellipse, rgba(0,194,199,0.1) 0%, transparent 70%);
-  pointer-events: none;
-}
-/* Ripple rings */
-.cta-rings {
-  position: absolute; top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-.ring {
-  position: absolute; border-radius: 50%;
-  border: 1px solid rgba(0,194,199,0.15);
-  top: 50%; left: 50%; transform: translate(-50%, -50%);
-  animation: expand 4s ease-out infinite;
-}
-.ring:nth-child(1){width:200px;height:200px;animation-delay:0s}
-.ring:nth-child(2){width:400px;height:400px;animation-delay:1s}
-.ring:nth-child(3){width:600px;height:600px;animation-delay:2s}
-@keyframes expand {
-  0%{opacity:0.6;transform:translate(-50%,-50%) scale(0.8)}
-  100%{opacity:0;transform:translate(-50%,-50%) scale(1.2)}
-}
-.cta-title {
-  font-size: clamp(2.5rem, 4.5vw, 4.5rem);
-  font-weight: 700; letter-spacing: -0.03em; line-height: 1.05;
-  color: var(--ink); max-width: 700px; margin: 0 auto 1.5rem;
-  position: relative;
-}
-.cta-title em {
-  font-family: 'Lora', serif; font-style: italic; font-weight: 400; color: var(--cyan);
-}
-.cta-sub {
-  font-family: 'Lora', serif;
-  font-size: 1.1rem; color: var(--muted); margin-bottom: 3rem; position: relative;
-}
-.cta-actions { display: flex; gap: 1rem; justify-content: center; position: relative; }
-
-/* ── FOOTER ── */
-footer {
-  background: var(--ink); padding: 4rem 5rem 3rem;
-}
-.footer-top {
-  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem;
-  padding-bottom: 3rem; border-bottom: 1px solid rgba(255,255,255,0.08);
-  margin-bottom: 2rem;
-}
-.footer-brand { color: rgba(255,255,255,0.9); }
-.footer-logo {
-  font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em;
-  color: var(--white); display: flex; align-items: center; gap: 0.4rem; margin-bottom: 1rem;
-}
-.footer-tagline {
-  font-family: 'Lora', serif;
-  font-size: 0.9rem; line-height: 1.7; color: rgba(255,255,255,0.4);
-  max-width: 260px;
-}
-.footer-col-title {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
-  color: var(--cyan); margin-bottom: 1.25rem;
-}
-.footer-links-col { list-style: none; }
-.footer-links-col li { margin-bottom: 0.6rem; }
-.footer-links-col a {
-  font-size: 0.9rem; color: rgba(255,255,255,0.5); text-decoration: none; transition: color 0.2s;
-}
-.footer-links-col a:hover { color: var(--white); }
-.footer-bottom {
-  display: flex; justify-content: space-between; align-items: center;
-}
-.footer-copy {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.6rem; letter-spacing: 0.1em; color: rgba(255,255,255,0.25);
-}
-
-/* ── REVEAL ── */
-.reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.65s ease, transform 0.65s ease; }
-.reveal.visible { opacity: 1; transform: translateY(0); }
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<!-- Nav -->
-<nav id="nav">
-  <a href="#" class="nav-logo">
-    <div class="logo-dot"></div>
-    Onvoice
-  </a>
-  <ul class="nav-links">
-    <li><a href="#how">How It Works</a></li>
-    <li><a href="#notes">Notes</a></li>
-    <li><a href="#features">Features</a></li>
-  </ul>
-  <button class="nav-cta">Get Early Access</button>
-</nav>
+<!-- The mascot's face, drawn to the app's proportions (components/brand/logo.tsx).
+     Hidden unless <html data-brand="mascot">. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="face" viewBox="0 0 100 100">
+    <rect x="32.3" y="38.1" width="12.5" height="15.5" rx="6.25" stroke="none"/>
+    <rect x="56.5" y="40.6" width="12.5" height="11.2" rx="5.6" stroke="none"/>
+    <path d="M40.32 58.18A15.1 15.1 0 0 0 61.68 58.18" fill="none" stroke-width="5.8" stroke-linecap="round" transform="rotate(-20 51 47.5)"/>
+  </symbol>
+</svg>
 
-<!-- Hero -->
-<section class="hero">
-  <div class="hero-grid"></div>
-
-  <div class="hero-left">
-    <div class="hero-badge">
-      <div class="badge-blink"></div>
-      Ambient Intelligence
-    </div>
-
-    <h1 class="hero-headline">
-      Your life,<br>
-      <span class="accent">perfectly remembered.</span>
-    </h1>
-
-    <p class="hero-sub">
-      Onvoice runs quietly in the background — capturing conversations, meetings, and moments — then surfaces AI-generated notes that are richer than anything you could write yourself.
-    </p>
-
-    <div class="hero-actions">
-      <button class="btn-primary">Get Early Access</button>
-      <button class="btn-outline">See a Demo</button>
-    </div>
-
-    <div class="hero-social">
-      <div class="avatar-stack">
-        <div class="avatar">A</div>
-        <div class="avatar">S</div>
-        <div class="avatar">M</div>
-        <div class="avatar">R</div>
-      </div>
-      <div class="hero-social-label">4,200+ people on the waitlist</div>
-    </div>
+<header class="nav" id="nav">
+  <div class="wrap nav__row">
+    <a class="logo" href="#top" aria-label="Onvoice, back to top">
+      <span class="orb" aria-hidden="true"><svg><use href="#face"/></svg></span><span class="logo__word" aria-hidden="true">nvoice</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#day">A day</a>
+      <a href="#privacy">Privacy</a>
+      <a class="btn btn--sm" href="#pilot" data-pilot>Join the pilot</a>
+    </nav>
   </div>
+</header>
 
-  <div class="hero-right">
-    <!-- Floating stat cards -->
-    <div class="float-card float-card-1">
-      <div class="float-label">Today's notes</div>
-      <div class="float-value">8 generated</div>
-    </div>
-    <div class="float-card float-card-2">
-      <div class="float-label">Memory recall</div>
-      <div class="float-value">100%</div>
-    </div>
+<main id="top">
 
-    <!-- Main note card -->
-    <div class="note-card">
-      <div class="note-header">
-        <div class="note-meta">
-          <strong>Today, 2:34 PM</strong>
-          Product meeting · 47 min
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <h1 class="display">Talk.<br>Remember.<br>Onvoice <em>does.</em></h1>
+        <p class="lede">Onvoice listens to your real conversations, remembers them, and acts on them. It’s private, because your memory lives on your phone.</p>
+        <div class="hero__cta">
+          <a class="btn" href="#pilot" data-pilot>Join the pilot</a>
+          <a class="textlink" href="#how">See how it works</a>
         </div>
-        <div class="note-status">
-          <div class="note-status-dot"></div>
-          Recording
-        </div>
+        <p class="fine hero__meta">For iPhone. In a private pilot on TestFlight.</p>
       </div>
 
-      <!-- Waveform -->
-      <div class="mini-wave" id="miniWave"></div>
-
-      <div class="note-title">Q3 Roadmap Discussion — Key Decisions</div>
-
-      <div class="note-body">
-        The team aligned on shipping the ambient capture SDK by August 12th. Marcus raised concerns about battery drain on iOS — Sarah will prototype a lower-fidelity mode by Friday. The partnership with Notion was confirmed as a Q4 priority.
-      </div>
-
-      <div class="note-tags">
-        <span class="tag">Action items: 3</span>
-        <span class="tag">Decisions: 2</span>
-        <span class="tag">Follow-ups</span>
-        <span class="tag">SDK</span>
-      </div>
-
-      <div class="note-actions-inline">
-        <button class="note-action">Share</button>
-        <button class="note-action">Export</button>
-        <button class="note-action">Ask AI</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- How it works -->
-<section id="how" class="how-section">
-  <div style="max-width:1200px;margin:0 auto;">
-    <p class="section-label reveal">How It Works</p>
-    <h2 class="section-title reveal">Three steps to <em>total recall.</em></h2>
-    <div class="steps">
-      <div class="step reveal">
-        <div class="step-num">01 —</div>
-        <div class="step-icon">
-          <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="22" cy="22" r="10" stroke="#00C2C7" stroke-width="1.5"/>
-            <circle cx="22" cy="22" r="16" stroke="#00C2C7" stroke-width="0.75" stroke-dasharray="2 3" opacity="0.4"/>
-            <circle cx="22" cy="22" r="5" fill="#00C2C7" opacity="0.8"/>
-          </svg>
-        </div>
-        <div class="step-title">Ambient Recording</div>
-        <div class="step-body">Onvoice runs silently on your phone or laptop. It captures conversations, meetings, voice notes, and ambient audio — all locally, all private.</div>
-      </div>
-      <div class="step reveal">
-        <div class="step-num">02 —</div>
-        <div class="step-icon">
-          <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="6" y="10" width="32" height="24" rx="2" stroke="#00C2C7" stroke-width="1.5"/>
-            <path d="M12 18 L20 18 M12 22 L28 22 M12 26 L22 26" stroke="#00C2C7" stroke-width="1.5" stroke-linecap="round"/>
-            <circle cx="34" cy="12" r="5" fill="#00C2C7" opacity="0.9"/>
-          </svg>
-        </div>
-        <div class="step-title">AI Contextualisation</div>
-        <div class="step-body">Every recording is processed by AI that understands who said what, what decisions were made, what needs follow-up — and writes it all in fluent prose.</div>
-      </div>
-      <div class="step reveal">
-        <div class="step-num">03 —</div>
-        <div class="step-icon">
-          <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M8 36 L8 22 L22 8 L36 22 L36 36 Z" stroke="#00C2C7" stroke-width="1.5" stroke-linejoin="round"/>
-            <circle cx="22" cy="22" r="4" fill="#00C2C7" opacity="0.9"/>
-            <path d="M22 22 L22 30" stroke="#00C2C7" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div class="step-title">Perfect Memory</div>
-        <div class="step-body">Search, revisit, or ask AI questions about anything you've ever said or heard. Your memory, finally externalised and always available.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Notes Showcase -->
-<section id="notes" class="notes-section">
-  <div style="max-width:1200px;margin:0 auto;">
-    <div class="notes-intro">
-      <div>
-        <p class="section-label reveal">Generated Notes</p>
-        <h2 class="section-title reveal" style="margin-bottom:1.5rem;">Not transcripts. <em>Insights.</em></h2>
-        <p style="font-family:'Lora',serif;font-size:1rem;line-height:1.8;color:var(--muted);" class="reveal">
-          Onvoice doesn't dump a wall of words at you. It reads context — who was in the room, what the agenda was, what tone shifted — and delivers structured, actionable notes you'd be proud to forward.
-        </p>
-      </div>
-      <div>
-        <!-- Day timeline as a small list -->
-        <div class="timeline" style="margin-top:0;">
-          <div class="tl-item reveal">
-            <div class="tl-time">9:02 AM</div>
-            <div class="tl-title">Morning standup — 3 blockers flagged</div>
-            <div class="tl-body">Alex is blocked on design handoff. Prioritised for today.</div>
+      <div class="stage" aria-label="A recording in progress in the Onvoice app" role="img">
+        <div class="phone" aria-hidden="true">
+          <div class="phone__bar">
+            <span class="lamp"><i></i>Listening <span id="clock">12:42</span></span>
+            <span class="phone__title">Weekly sync</span>
           </div>
-          <div class="tl-item reveal">
-            <div class="tl-time">11:40 AM</div>
-            <div class="tl-title">Investor call — Sequoia pre-seed</div>
-            <div class="tl-body">Positive signal on go-to-market. Follow up with deck by Thursday.</div>
+          <div class="transcript" id="transcript">
+            <!-- The final state, for reduced motion and no script. main.js replays it live. -->
+            <div class="line"><span class="badge">Josh</span><p>Priya wants the deck before Thursday’s call.</p></div>
+            <div class="line"><span class="badge badge--you">You</span><p>Okay. <span class="wake">Hey Onvoice,</span> add the deck to my list. That one’s for Josh.</p></div>
+            <div class="result">
+              <span class="result__label"><span class="tick"></span>On Josh’s list</span>
+              <span class="result__title">Send Priya the deck</span>
+            </div>
           </div>
-          <div class="tl-item reveal">
-            <div class="tl-time">2:34 PM</div>
-            <div class="tl-title">Product roadmap — 3 decisions made</div>
-            <div class="tl-body">SDK launch date locked. Notion partnership Q4.</div>
-          </div>
-          <div class="tl-item reveal">
-            <div class="tl-time">5:15 PM</div>
-            <div class="tl-title">Dinner with Mark — startup advice</div>
-            <div class="tl-body">He recommends hiring a Head of Growth before Series A.</div>
+          <div class="phone__dock">
+            <span class="stop"></span>
+            <span class="dock__orb" id="dockOrb"><span class="orb"><svg><use href="#face"/></svg></span></span>
+            <span class="dock__spacer"></span>
           </div>
         </div>
       </div>
     </div>
+  </section>
 
-    <div class="notes-list">
-      <div class="showcase-card reveal">
-        <div class="card-time">Today · 9:02 AM · 12 min</div>
-        <div class="card-title">Morning Standup</div>
-        <div class="card-body">Alex is blocked waiting on the Figma handoff from the design team. The team agreed to prioritise this before any new work. Sprint velocity is on track for Thursday's deadline.</div>
-        <div class="card-tags">
-          <span class="tag">Blocker</span>
-          <span class="tag">Design</span>
-          <span class="tag">Sprint</span>
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">How it works</p>
+        <h2 class="title">It listens, it remembers, it <em>acts.</em></h2>
+      </div>
+
+      <div class="rows">
+        <article class="row reveal">
+          <p class="row__key">Listens</p>
+          <div class="row__body">
+            <h3>One tap, and it’s writing things down.</h3>
+            <p class="prose">Start from the app or the Lock Screen. Onvoice writes down what’s said as it’s said, and tells the speakers apart. That work happens on your iPhone, so the audio never leaves it.</p>
+          </div>
+          <div class="piece piece--listen" aria-hidden="true">
+            <div class="piece__top">
+              <span class="lamp"><i></i>Listening 04:18</span>
+              <span class="speakers"><span class="badge badge--you">You</span><span class="badge">Josh</span><span class="badge">Priya</span></span>
+            </div>
+            <div class="wave" id="wave"></div>
+          </div>
+        </article>
+
+        <article class="row reveal">
+          <p class="row__key">Remembers</p>
+          <div class="row__body">
+            <h3>Every conversation leaves a note.</h3>
+            <p class="prose">When you stop, there’s a note waiting: a title, the key points and what to do next. Weeks later, ask anything, and the answer comes with the conversations it came from.</p>
+          </div>
+          <div class="piece piece--ask" aria-hidden="true">
+            <p class="bubble">What did we decide about pricing this week?</p>
+            <p class="answer">You settled on a free trial, then a monthly plan. Priya still wants a second tier for teams, and you agreed to decide after the pilot.</p>
+            <ul class="sources">
+              <li><span>Tue 2:10 pm</span><b>Pricing sync</b></li>
+              <li><span>Thu 9:30 am</span><b>Weekly sync</b></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="row reveal">
+          <p class="row__key">Acts</p>
+          <div class="row__body">
+            <h3>Say it, and it’s handled.</h3>
+            <p class="prose">Say “Hey Onvoice” in the middle of a conversation. It adds the to-do and knows whose it is, puts lunch on the calendar, or hands a question to Claude or ChatGPT.</p>
+          </div>
+          <div class="piece" aria-hidden="true">
+            <ul class="todos">
+              <li><span class="box"></span>Send Priya the deck<span class="chip">Josh</span></li>
+              <li><span class="box"></span>Book flights for the 14th<span class="chip">You</span></li>
+              <li class="is-done"><span class="box"></span>Call the landlord back<span class="chip">You</span></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="say">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">While it’s recording</p>
+        <h2 class="title">Say “Hey Onvoice,” and keep <em>talking.</em></h2>
+      </div>
+
+      <div class="say reveal">
+        <div class="say__row">
+          <q>when can Priya start?</q>
+          <p>It answers from your own recordings, out loud, in about a sentence.</p>
+        </div>
+        <div class="say__row">
+          <q>add the deck to my list. That one’s for Josh.</q>
+          <p>A to-do, on the right person’s list.</p>
+        </div>
+        <div class="say__row">
+          <q>put lunch Friday at noon on my calendar.</q>
+          <p>A calendar event, with the day and time worked out.</p>
+        </div>
+        <div class="say__row">
+          <q>note to self: ask about the lease.</q>
+          <p>A note, saved under a short heading.</p>
+        </div>
+        <div class="say__row">
+          <q>ask Claude to draft the follow-up.</q>
+          <p>Handed to Claude or ChatGPT, through your own account.</p>
         </div>
       </div>
-      <div class="showcase-card reveal">
-        <div class="card-time">Today · 11:40 AM · 34 min</div>
-        <div class="card-title">Sequoia Pre-Seed Call</div>
-        <div class="card-body">Strong interest signalled in the GTM approach. Partner asked about enterprise segment timing. Action: send updated deck with cohort data by Thursday EOD. Next call in two weeks.</div>
-        <div class="card-tags">
-          <span class="tag">Investor</span>
-          <span class="tag">Follow-up due</span>
-        </div>
+      <div class="say__notes reveal">
+        <p class="fine">There’s one wake phrase, on purpose. Shorter ones go off in ordinary conversation.</p>
+        <p class="fine">For a few seconds after an answer, a follow-up question needs no wake phrase at all.</p>
       </div>
-      <div class="showcase-card reveal">
-        <div class="card-time">Today · 2:34 PM · 47 min</div>
-        <div class="card-title">Q3 Roadmap Review</div>
-        <div class="card-body">SDK launch set for Aug 12. Marcus raised iOS battery concerns — Sarah to prototype lower-fidelity capture mode by Friday. Notion integration confirmed for Q4 roadmap.</div>
-        <div class="card-tags">
-          <span class="tag">Decision</span>
-          <span class="tag">SDK</span>
-          <span class="tag">Q4 plan</span>
-        </div>
+    </div>
+  </section>
+
+  <section class="section" id="day">
+    <div class="wrap day">
+      <div class="day__head reveal">
+        <p class="eyebrow">A day with Onvoice</p>
+        <h2 class="title">You stay in the <em>room.</em></h2>
+        <p class="lede">Writing things down is what takes you out of a conversation. So Onvoice does it, and you don’t.</p>
       </div>
-      <div class="showcase-card reveal">
-        <div class="card-time">Today · 5:15 PM · 1h 10min</div>
-        <div class="card-title">Dinner with Mark Chen</div>
-        <div class="card-body">Mark advises hiring Head of Growth before Series A, not after. Recommends Lenny's Podcast for playbook. Intro to two potential candidates offered — follow up via email.</div>
-        <div class="card-tags">
-          <span class="tag">Hiring</span>
-          <span class="tag">Intro offer</span>
-          <span class="tag">Series A</span>
+
+      <div class="schedule reveal">
+        <p class="eyebrow schedule__date">Thursday</p>
+        <article class="slot">
+          <time>8:55 am</time>
+          <div>
+            <h3>One tap from the Lock Screen.</h3>
+            <p>It’s listening before the meeting starts. No app to find, nothing to set up.</p>
+          </div>
+        </article>
+        <article class="slot">
+          <time>9:42 am</time>
+          <div>
+            <h3>“Hey Onvoice, add the deck to my list. That one’s for Josh.”</h3>
+            <p>It’s on Josh’s list, not yours, before the conversation moves on.</p>
+          </div>
+        </article>
+        <article class="slot">
+          <time>4:35 pm</time>
+          <div>
+            <h3>“It’s 4:35 and Bio started at 4:30. Everything okay?”</h3>
+            <p>Onvoice notices when your calendar and your day don’t match. Only for events you’ve said yes to, and it would rather say nothing than be wrong.</p>
+          </div>
+        </article>
+        <article class="slot">
+          <time>11:10 pm</time>
+          <div>
+            <h3>“What did we decide about pricing this week?”</h3>
+            <p>Answered from every recording, with the conversations it came from.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="note">
+    <div class="wrap note-grid">
+      <div class="note-copy reveal">
+        <p class="eyebrow">After every recording</p>
+        <h2 class="title">Not a transcript. A <em>note.</em></h2>
+        <p class="lede">A wall of words isn’t a memory. Onvoice writes what you’d have written if you’d been taking notes, and leaves out the filler.</p>
+        <dl class="facts">
+          <div><dt>Title</dt><dd>Two to six words, using your class or meeting names.</dd></div>
+          <div><dt>Key points</dt><dd>As many as the recording earned. A short chat gets two.</dd></div>
+          <div><dt>Parts</dt><dd>Long recordings are divided where the subject really changes.</dd></div>
+          <div><dt>Next steps</dt><dd>What to do, and whose it is.</dd></div>
+        </dl>
+      </div>
+
+      <div class="note-stage reveal" aria-hidden="true">
+        <div class="note">
+          <div>
+            <p class="eyebrow">Today · 2:10 pm · 48 min</p>
+            <h3 class="note__title">Bio 101: Cellular Respiration</h3>
+          </div>
+          <p class="note__sum">How cells turn glucose into ATP, and what’s on Friday’s quiz.</p>
+          <hr class="note__rule">
+          <div>
+            <h4>Key points</h4>
+            <ul class="points">
+              <li>Glycolysis happens in the cytoplasm and nets two ATP.</li>
+              <li>The electron transport chain makes most of the ATP, about 28.</li>
+              <li>Friday’s quiz covers chapters 7 and 8, not 9.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Parts</h4>
+            <ul class="parts">
+              <li>Glycolysis<span>2:10</span></li>
+              <li>The Krebs cycle<span>2:26</span></li>
+              <li>Quiz logistics<span>2:51</span></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Next steps</h4>
+            <ul class="todos">
+              <li><span class="box"></span>Review chapters 7 and 8<span class="chip">You</span></li>
+              <li><span class="box"></span>Send Maya the lab data<span class="chip">You</span></li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- Features -->
-<section id="features" class="features-strip">
-  <div style="max-width:1200px;margin:0 auto;">
-    <p class="section-label reveal">Capabilities</p>
-    <h2 class="section-title reveal">Built for the <em>way you actually live.</em></h2>
-    <div class="features-grid">
-      <div class="feat reveal">
-        <div class="feat-icon">🎙</div>
-        <div class="feat-title">Always-On Capture</div>
-        <div class="feat-body">Runs as a background process with minimal battery impact. Captures only when audio is detected — not silence.</div>
+  <section class="section felt" id="privacy">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">Privacy</p>
+        <h2 class="title">Private by <em>architecture,</em> not by policy.</h2>
+        <p class="lede">Something that listens all day has to be honest about where things go. Here is all of it.</p>
       </div>
-      <div class="feat reveal">
-        <div class="feat-icon">🔒</div>
-        <div class="feat-title">On-Device Processing</div>
-        <div class="feat-body">Raw audio never leaves your device. Transcription happens locally. Only structured notes are sent to the cloud — encrypted.</div>
-      </div>
-      <div class="feat reveal">
-        <div class="feat-icon">🧠</div>
-        <div class="feat-title">Contextual AI Notes</div>
-        <div class="feat-body">Not just transcripts. The AI identifies decisions, action items, sentiment shifts, open questions, and key names — automatically.</div>
-      </div>
-      <div class="feat reveal">
-        <div class="feat-icon">🔍</div>
-        <div class="feat-title">Semantic Search</div>
-        <div class="feat-body">Ask "What did Sarah say about the SDK?" and get the exact moment, in context, instantly — even from three months ago.</div>
-      </div>
-      <div class="feat reveal">
-        <div class="feat-icon">🔗</div>
-        <div class="feat-title">App Integrations</div>
-        <div class="feat-body">Push notes to Notion, Obsidian, Linear, Slack, or your calendar. One note, everywhere you already work.</div>
-      </div>
-      <div class="feat reveal">
-        <div class="feat-icon">📅</div>
-        <div class="feat-title">Daily Digest</div>
-        <div class="feat-body">Every evening, a clean summary of your day lands in your inbox — everything you heard, distilled into two minutes of reading.</div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- Timeline / Day in the life -->
-<section class="timeline-section">
-  <div style="max-width:1200px;margin:0 auto;">
-    <div class="timeline-wrap">
-      <div>
-        <p class="section-label reveal">A Day with Onvoice</p>
-        <h2 class="section-title reveal" style="margin-bottom:0.5rem;">You talk. <em>We remember.</em></h2>
-        <p style="font-family:'Lora',serif;font-size:1rem;line-height:1.8;color:var(--muted);margin-top:1rem;max-width:400px;" class="reveal">
-          From your first meeting to the last conversation of the day, Onvoice quietly captures what matters — so you can be fully present in the moment.
-        </p>
-      </div>
-      <div class="timeline">
-        <div class="tl-item reveal">
-          <div class="tl-time">8:00 AM — Commute</div>
-          <div class="tl-title">Voice memo to yourself</div>
-          <div class="tl-body">Captured, transcribed, and tagged as an idea for the product spec you're working on.</div>
+      <div class="privacy reveal">
+        <div>
+          <h3>Stays on your iPhone</h3>
+          <ul class="stays">
+            <li><b>Audio</b><span>Deleted once it’s been processed.</span></li>
+            <li><b>Transcription and speakers</b><span>Done by the phone itself.</span></li>
+            <li><b>Your recordings, notes, to-dos and events</b><span>Stored on the phone, and yours to export or clear.</span></li>
+            <li><b>Memory search</b><span>The index that finds what was said lives on the phone too.</span></li>
+          </ul>
         </div>
-        <div class="tl-item reveal">
-          <div class="tl-time">10:15 AM — Zoom call</div>
-          <div class="tl-title">Client onboarding</div>
-          <div class="tl-body">Speaker-labelled transcript + summary with action items emailed to you within 60 seconds of the call ending.</div>
-        </div>
-        <div class="tl-item reveal">
-          <div class="tl-time">1:30 PM — Coffee chat</div>
-          <div class="tl-title">Informal catch-up</div>
-          <div class="tl-body">Onvoice noted the name of the VC firm mentioned, the intro offered, and the book recommended.</div>
-        </div>
-        <div class="tl-item reveal">
-          <div class="tl-time">6:00 PM — End of day</div>
-          <div class="tl-title">Daily digest arrives</div>
-          <div class="tl-body">9 conversations. 22 action items found. 4 decisions logged. 3 things you should follow up on tomorrow.</div>
+        <div>
+          <h3>Leaves it, and why</h3>
+          <ul class="leaves">
+            <li><b>Transcript text</b><span>To write your note.</span><small>Google Gemini</small></li>
+            <li><b>The few passages a question needs</b><span>To answer it.</span><small>Google Gemini</small></li>
+            <li><b>The words of a spoken reply</b><span>To read it aloud.</span><small>ElevenLabs</small></li>
+            <li><b>Your email and daily counts</b><span>To sign you in and count usage. Never what was said.</span><small>Supabase</small></li>
+          </ul>
         </div>
       </div>
-    </div>
-  </div>
-</section>
 
-<!-- Stats -->
-<section class="proof-section">
-  <div style="max-width:1200px;margin:0 auto;">
-    <p class="section-label reveal" style="text-align:center;">Early Access Numbers</p>
-    <div class="proof-grid">
-      <div class="proof-stat reveal">
-        <div class="proof-num">94%</div>
-        <div class="proof-label">Notes rated "better than my own"</div>
-      </div>
-      <div class="proof-stat reveal">
-        <div class="proof-num">6hrs</div>
-        <div class="proof-label">Avg audio captured per day</div>
-      </div>
-      <div class="proof-stat reveal">
-        <div class="proof-num">&lt;60s</div>
-        <div class="proof-label">From conversation end to note ready</div>
-      </div>
-      <div class="proof-stat reveal">
-        <div class="proof-num">4.2k</div>
-        <div class="proof-label">People on the waitlist</div>
+      <div class="privacy__foot reveal">
+        <span class="orb" aria-hidden="true"><svg><use href="#face"/></svg></span>
+        <p>Recording is teal, never red. A red light means you’re being watched. This one means someone’s listening for you.</p>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- CTA -->
-<section class="cta-section">
-  <div class="cta-bg"></div>
-  <div class="cta-rings">
-    <div class="ring"></div>
-    <div class="ring"></div>
-    <div class="ring"></div>
-  </div>
-  <h2 class="cta-title reveal">Stop forgetting. Start <em>remembering everything.</em></h2>
-  <p class="cta-sub reveal">Join 4,200+ people who never want to take notes again.</p>
-  <div class="cta-actions">
-    <button class="btn-primary reveal">Get Early Access</button>
-    <button class="btn-outline reveal">Watch Demo</button>
-  </div>
-</section>
+  <section class="section" id="pilot">
+    <div class="wrap pilot reveal">
+      <p class="eyebrow">The pilot</p>
+      <h2 class="display">Try it for a <em>week.</em></h2>
+      <p class="lede">We’re piloting Onvoice with a small group of students and founders. It runs on iPhone with iOS 17 or later, in English for now.</p>
+      <div class="pilot__act">
+        <a class="btn" href="#" data-pilot data-pilot-primary hidden>Join the pilot</a>
+        <p class="fine" data-pilot-note>Invites go out by hand for now. If you know one of us, ask.</p>
+      </div>
+    </div>
+  </section>
 
-<!-- Footer -->
-<footer>
-  <div style="max-width:1200px;margin:0 auto;">
-    <div class="footer-top">
-      <div class="footer-brand">
-        <div class="footer-logo"><div class="logo-dot"></div>Onvoice</div>
-        <div class="footer-tagline">Ambient intelligence that turns your daily conversations into perfect, searchable memory.</div>
-      </div>
-      <div>
-        <div class="footer-col-title">Product</div>
-        <ul class="footer-links-col">
-          <li><a href="#">How It Works</a></li>
-          <li><a href="#">Features</a></li>
-          <li><a href="#">Pricing</a></li>
-          <li><a href="#">Changelog</a></li>
-        </ul>
-      </div>
-      <div>
-        <div class="footer-col-title">Company</div>
-        <ul class="footer-links-col">
-          <li><a href="#">About</a></li>
-          <li><a href="#">Blog</a></li>
-          <li><a href="#">Careers</a></li>
-          <li><a href="#">Press</a></li>
-        </ul>
-      </div>
-      <div>
-        <div class="footer-col-title">Legal</div>
-        <ul class="footer-links-col">
-          <li><a href="#">Privacy</a></li>
-          <li><a href="#">Terms</a></li>
-          <li><a href="#">Security</a></li>
-          <li><a href="#">Data Policy</a></li>
-        </ul>
-      </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__row">
+    <div class="foot__brand">
+      <a class="logo" href="#top" aria-label="Onvoice, back to top">
+        <span class="orb" aria-hidden="true"><svg><use href="#face"/></svg></span><span class="logo__word" aria-hidden="true">nvoice</span>
+      </a>
+      <p class="fine">Talk. Remember. Onvoice does.</p>
     </div>
-    <div class="footer-bottom">
-      <div class="footer-copy">© 2026 Onvoice, Inc. — All rights reserved.</div>
-      <div class="footer-copy">Palo Alto, CA · hello@onvoice.ai</div>
-    </div>
+    <nav class="foot__links" aria-label="Footer">
+      <a href="#how">How it works</a>
+      <a href="#day">A day</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#pilot">The pilot</a>
+      <span>© 2026 Onvoice</span>
+    </nav>
   </div>
 </footer>
 
-<script>
-  // Nav scroll
-  const nav = document.getElementById('nav');
-  window.addEventListener('scroll', () => {
-    nav.classList.toggle('scrolled', window.scrollY > 50);
-  });
-
-  // Mini waveform in hero card
-  const miniWave = document.getElementById('miniWave');
-  for (let i = 0; i < 38; i++) {
-    const b = document.createElement('div');
-    b.className = 'wbar';
-    const mn = 2 + Math.random() * 3;
-    const mx = 6 + Math.random() * 22;
-    const d = 0.6 + Math.random() * 1.2;
-    const dl = (Math.random() * -2).toFixed(2);
-    b.style.cssText = `--mn:${mn}px;--mx:${mx}px;--d:${d}s;--dl:${dl}s;height:${mn}px`;
-    miniWave.appendChild(b);
-  }
-
-  // Scroll reveal
-  const reveals = document.querySelectorAll('.reveal');
-  const obs = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
-    });
-  }, { threshold: 0.1 });
-  reveals.forEach(r => obs.observe(r));
-</script>
+<script src="main.js" defer></script>
 </body>
 </html>
