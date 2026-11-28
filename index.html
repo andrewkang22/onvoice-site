@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-brand="mascot">
+<html lang="en" data-brand="mascot" class="home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,11 +11,11 @@
 <meta property="og:description" content="It listens to your real conversations, remembers them, and acts on them. Private, because your memory lives on your iPhone.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://onvoice.org/">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 
@@ -31,28 +31,27 @@
 
 <header class="nav" id="nav">
   <div class="wrap nav__row">
-    <a class="logo" href="#top" aria-label="Onvoice, back to top">
+    <a class="logo" href="/" aria-label="Onvoice, home">
       <span class="orb" aria-hidden="true"><svg><use href="#face"/></svg></span><span class="logo__word" aria-hidden="true">nvoice</span>
     </a>
-    <nav class="nav__links" aria-label="Sections">
-      <a href="#how">How it works</a>
-      <a href="#day">A day</a>
-      <a href="#privacy">Privacy</a>
-      <a class="btn btn--sm" href="#pilot" data-pilot>Join the pilot</a>
+    <nav class="nav__links" aria-label="Pages">
+      <a href="/product">Product</a>
+      <a href="/day">A day</a>
+      <a href="/privacy">Privacy</a>
+      <a class="nav__cta" href="/pilot" data-pilot>Pilot<span aria-hidden="true">↗</span></a>
     </nav>
   </div>
 </header>
 
-<main id="top">
-
+<main>
   <section class="hero">
     <div class="wrap hero__grid">
       <div class="hero__copy">
         <h1 class="display">Talk.<br>Remember.<br>Onvoice <em>does.</em></h1>
         <p class="lede">Onvoice listens to your real conversations, remembers them, and acts on them. It’s private, because your memory lives on your phone.</p>
         <div class="hero__cta">
-          <a class="btn" href="#pilot" data-pilot>Join the pilot</a>
-          <a class="textlink" href="#how">See how it works</a>
+          <a class="btn" href="/pilot" data-pilot>Join the pilot</a>
+          <a class="textlink" href="/product">How it works</a>
         </div>
         <p class="fine hero__meta">For iPhone. In a private pilot on TestFlight.</p>
       </div>
@@ -81,260 +80,8 @@
       </div>
     </div>
   </section>
-
-  <section class="section" id="how">
-    <div class="wrap">
-      <div class="head reveal">
-        <p class="eyebrow">How it works</p>
-        <h2 class="title">It listens, it remembers, it <em>acts.</em></h2>
-      </div>
-
-      <div class="rows">
-        <article class="row reveal">
-          <p class="row__key">Listens</p>
-          <div class="row__body">
-            <h3>One tap, and it’s writing things down.</h3>
-            <p class="prose">Start from the app or the Lock Screen. Onvoice writes down what’s said as it’s said, and tells the speakers apart. That work happens on your iPhone, so the audio never leaves it.</p>
-          </div>
-          <div class="piece piece--listen" aria-hidden="true">
-            <div class="piece__top">
-              <span class="lamp"><i></i>Listening 04:18</span>
-              <span class="speakers"><span class="badge badge--you">You</span><span class="badge">Josh</span><span class="badge">Priya</span></span>
-            </div>
-            <div class="wave" id="wave"></div>
-          </div>
-        </article>
-
-        <article class="row reveal">
-          <p class="row__key">Remembers</p>
-          <div class="row__body">
-            <h3>Every conversation leaves a note.</h3>
-            <p class="prose">When you stop, there’s a note waiting: a title, the key points and what to do next. Weeks later, ask anything, and the answer comes with the conversations it came from.</p>
-          </div>
-          <div class="piece piece--ask" aria-hidden="true">
-            <p class="bubble">What did we decide about pricing this week?</p>
-            <p class="answer">You settled on a free trial, then a monthly plan. Priya still wants a second tier for teams, and you agreed to decide after the pilot.</p>
-            <ul class="sources">
-              <li><span>Tue 2:10 pm</span><b>Pricing sync</b></li>
-              <li><span>Thu 9:30 am</span><b>Weekly sync</b></li>
-            </ul>
-          </div>
-        </article>
-
-        <article class="row reveal">
-          <p class="row__key">Acts</p>
-          <div class="row__body">
-            <h3>Say it, and it’s handled.</h3>
-            <p class="prose">Say “Hey Onvoice” in the middle of a conversation. It adds the to-do and knows whose it is, puts lunch on the calendar, or hands a question to Claude or ChatGPT.</p>
-          </div>
-          <div class="piece" aria-hidden="true">
-            <ul class="todos">
-              <li><span class="box"></span>Send Priya the deck<span class="chip">Josh</span></li>
-              <li><span class="box"></span>Book flights for the 14th<span class="chip">You</span></li>
-              <li class="is-done"><span class="box"></span>Call the landlord back<span class="chip">You</span></li>
-            </ul>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="say">
-    <div class="wrap">
-      <div class="head reveal">
-        <p class="eyebrow">While it’s recording</p>
-        <h2 class="title">Say “Hey Onvoice,” and keep <em>talking.</em></h2>
-      </div>
-
-      <div class="say reveal">
-        <div class="say__row">
-          <q>when can Priya start?</q>
-          <p>It answers from your own recordings, out loud, in about a sentence.</p>
-        </div>
-        <div class="say__row">
-          <q>add the deck to my list. That one’s for Josh.</q>
-          <p>A to-do, on the right person’s list.</p>
-        </div>
-        <div class="say__row">
-          <q>put lunch Friday at noon on my calendar.</q>
-          <p>A calendar event, with the day and time worked out.</p>
-        </div>
-        <div class="say__row">
-          <q>note to self: ask about the lease.</q>
-          <p>A note, saved under a short heading.</p>
-        </div>
-        <div class="say__row">
-          <q>ask Claude to draft the follow-up.</q>
-          <p>Handed to Claude or ChatGPT, through your own account.</p>
-        </div>
-      </div>
-      <div class="say__notes reveal">
-        <p class="fine">There’s one wake phrase, on purpose. Shorter ones go off in ordinary conversation.</p>
-        <p class="fine">For a few seconds after an answer, a follow-up question needs no wake phrase at all.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="day">
-    <div class="wrap day">
-      <div class="day__head reveal">
-        <p class="eyebrow">A day with Onvoice</p>
-        <h2 class="title">You stay in the <em>room.</em></h2>
-        <p class="lede">Writing things down is what takes you out of a conversation. So Onvoice does it, and you don’t.</p>
-      </div>
-
-      <div class="schedule reveal">
-        <p class="eyebrow schedule__date">Thursday</p>
-        <article class="slot">
-          <time>8:55 am</time>
-          <div>
-            <h3>One tap from the Lock Screen.</h3>
-            <p>It’s listening before the meeting starts. No app to find, nothing to set up.</p>
-          </div>
-        </article>
-        <article class="slot">
-          <time>9:42 am</time>
-          <div>
-            <h3>“Hey Onvoice, add the deck to my list. That one’s for Josh.”</h3>
-            <p>It’s on Josh’s list, not yours, before the conversation moves on.</p>
-          </div>
-        </article>
-        <article class="slot">
-          <time>4:35 pm</time>
-          <div>
-            <h3>“It’s 4:35 and Bio started at 4:30. Everything okay?”</h3>
-            <p>Onvoice notices when your calendar and your day don’t match. Only for events you’ve said yes to, and it would rather say nothing than be wrong.</p>
-          </div>
-        </article>
-        <article class="slot">
-          <time>11:10 pm</time>
-          <div>
-            <h3>“What did we decide about pricing this week?”</h3>
-            <p>Answered from every recording, with the conversations it came from.</p>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="note">
-    <div class="wrap note-grid">
-      <div class="note-copy reveal">
-        <p class="eyebrow">After every recording</p>
-        <h2 class="title">Not a transcript. A <em>note.</em></h2>
-        <p class="lede">A wall of words isn’t a memory. Onvoice writes what you’d have written if you’d been taking notes, and leaves out the filler.</p>
-        <dl class="facts">
-          <div><dt>Title</dt><dd>Two to six words, using your class or meeting names.</dd></div>
-          <div><dt>Key points</dt><dd>As many as the recording earned. A short chat gets two.</dd></div>
-          <div><dt>Parts</dt><dd>Long recordings are divided where the subject really changes.</dd></div>
-          <div><dt>Next steps</dt><dd>What to do, and whose it is.</dd></div>
-        </dl>
-      </div>
-
-      <div class="note-stage reveal" aria-hidden="true">
-        <div class="note">
-          <div>
-            <p class="eyebrow">Today · 2:10 pm · 48 min</p>
-            <h3 class="note__title">Bio 101: Cellular Respiration</h3>
-          </div>
-          <p class="note__sum">How cells turn glucose into ATP, and what’s on Friday’s quiz.</p>
-          <hr class="note__rule">
-          <div>
-            <h4>Key points</h4>
-            <ul class="points">
-              <li>Glycolysis happens in the cytoplasm and nets two ATP.</li>
-              <li>The electron transport chain makes most of the ATP, about 28.</li>
-              <li>Friday’s quiz covers chapters 7 and 8, not 9.</li>
-            </ul>
-          </div>
-          <div>
-            <h4>Parts</h4>
-            <ul class="parts">
-              <li>Glycolysis<span>2:10</span></li>
-              <li>The Krebs cycle<span>2:26</span></li>
-              <li>Quiz logistics<span>2:51</span></li>
-            </ul>
-          </div>
-          <div>
-            <h4>Next steps</h4>
-            <ul class="todos">
-              <li><span class="box"></span>Review chapters 7 and 8<span class="chip">You</span></li>
-              <li><span class="box"></span>Send Maya the lab data<span class="chip">You</span></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section felt" id="privacy">
-    <div class="wrap">
-      <div class="head reveal">
-        <p class="eyebrow">Privacy</p>
-        <h2 class="title">Private by <em>architecture,</em> not by policy.</h2>
-        <p class="lede">Something that listens all day has to be honest about where things go. Here is all of it.</p>
-      </div>
-
-      <div class="privacy reveal">
-        <div>
-          <h3>Stays on your iPhone</h3>
-          <ul class="stays">
-            <li><b>Audio</b><span>Deleted once it’s been processed.</span></li>
-            <li><b>Transcription and speakers</b><span>Done by the phone itself.</span></li>
-            <li><b>Your recordings, notes, to-dos and events</b><span>Stored on the phone, and yours to export or clear.</span></li>
-            <li><b>Memory search</b><span>The index that finds what was said lives on the phone too.</span></li>
-          </ul>
-        </div>
-        <div>
-          <h3>Leaves it, and why</h3>
-          <ul class="leaves">
-            <li><b>Transcript text</b><span>To write your note.</span><small>Google Gemini</small></li>
-            <li><b>The few passages a question needs</b><span>To answer it.</span><small>Google Gemini</small></li>
-            <li><b>The words of a spoken reply</b><span>To read it aloud.</span><small>ElevenLabs</small></li>
-            <li><b>Your email and daily counts</b><span>To sign you in and count usage. Never what was said.</span><small>Supabase</small></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="privacy__foot reveal">
-        <span class="orb" aria-hidden="true"><svg><use href="#face"/></svg></span>
-        <p>Recording is teal, never red. A red light means you’re being watched. This one means someone’s listening for you.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="pilot">
-    <div class="wrap pilot reveal">
-      <p class="eyebrow">The pilot</p>
-      <h2 class="display">Try it for a <em>week.</em></h2>
-      <p class="lede">We’re piloting Onvoice with a small group of students and founders. It runs on iPhone with iOS 17 or later, in English for now.</p>
-      <div class="pilot__act">
-        <a class="btn" href="#" data-pilot data-pilot-primary hidden>Join the pilot</a>
-        <p class="fine" data-pilot-note>Invites go out by hand for now. If you know one of us, ask.</p>
-      </div>
-    </div>
-  </section>
-
 </main>
 
-<footer class="foot">
-  <div class="wrap foot__row">
-    <div class="foot__brand">
-      <a class="logo" href="#top" aria-label="Onvoice, back to top">
-        <span class="orb" aria-hidden="true"><svg><use href="#face"/></svg></span><span class="logo__word" aria-hidden="true">nvoice</span>
-      </a>
-      <p class="fine">Talk. Remember. Onvoice does.</p>
-    </div>
-    <nav class="foot__links" aria-label="Footer">
-      <a href="#how">How it works</a>
-      <a href="#day">A day</a>
-      <a href="#privacy">Privacy</a>
-      <a href="#pilot">The pilot</a>
-      <span>© 2026 Onvoice</span>
-    </nav>
-  </div>
-</footer>
-
-<script src="main.js" defer></script>
+<script src="/main.js" defer></script>
 </body>
 </html>

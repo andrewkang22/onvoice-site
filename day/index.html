@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-brand="mascot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A day · Onvoice</title>
+<meta name="description" content="A day with Onvoice: you stay in the room, it takes the notes.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101415" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="A day · Onvoice">
+<meta property="og:description" content="A day with Onvoice: you stay in the room, it takes the notes.">
+<meta property="og:url" content="https://onvoice.org/day">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="face" viewBox="0 0 100 100">
+    <rect x="32.3" y="38.1" width="12.5" height="15.5" rx="6.25" stroke="none"/>
+    <rect x="56.5" y="40.6" width="12.5" height="11.2" rx="5.6" stroke="none"/>
+    <path d="M40.32 58.18A15.1 15.1 0 0 0 61.68 58.18" fill="none" stroke-width="5.8" stroke-linecap="round" transform="rotate(-20 51 47.5)"/>
+  </symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap nav__row">
+    <a class="logo" href="/" aria-label="Onvoice, home">
+      <span class="orb" aria-hidden="true"><svg><use href="#face"/></svg></span><span class="logo__word" aria-hidden="true">nvoice</span>
+    </a>
+    <nav class="nav__links" aria-label="Pages">
+      <a href="/product">Product</a>
+      <a href="/day" aria-current="page">A day</a>
+      <a href="/privacy">Privacy</a>
+      <a class="nav__cta" href="/pilot" data-pilot>Pilot<span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <header class="page__head reveal">
+      <p class="eyebrow">A day with Onvoice</p>
+      <h1 class="title">You stay in the <em>room.</em></h1>
+      <p class="lede">Taking notes is what pulls you out of a conversation. So it does that part.</p>
+    </header>
+
+    <ol class="timeline">
+      <li class="slot2 reveal" style="--d:0">
+        <time>8:55 am</time>
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><circle class="i-ripple" cx="12" cy="13.5" r="3"/><circle class="i-dot" cx="12" cy="13.5" r="1.1"/></svg></span>
+        <div>
+          <h2>One tap from the Lock Screen.</h2>
+          <p>Listening before the meeting starts. That’s the setup.</p>
+        </div>
+      </li>
+      <li class="slot2 reveal" style="--d:1">
+        <time>9:42 am</time>
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path class="i-draw i-tick" pathLength="10" d="M8.2 12.3l2.6 2.6 5-5.4"/></svg></span>
+        <div>
+          <h2>“Hey Onvoice, that one’s for Josh.”</h2>
+          <p>On his list before anyone moves on.</p>
+        </div>
+      </li>
+      <li class="slot2 reveal" style="--d:2">
+        <time>4:35 pm</time>
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="i-bell"><path d="M7 16v-4.5a5 5 0 0 1 10 0V16l1.5 2h-13z"/><path d="M10.5 20.5a1.6 1.6 0 0 0 3 0"/></g></svg></span>
+        <div>
+          <h2>“Bio started at 4:30. Everything okay?”</h2>
+          <p>It notices when your day and your calendar disagree. It would rather stay quiet than be wrong.</p>
+        </div>
+      </li>
+      <li class="slot2 reveal" style="--d:3">
+        <time>11:10 pm</time>
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="i-search"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M14.6 14.6l4.4 4.4"/></g></svg></span>
+        <div>
+          <h2>“What did we decide on pricing?”</h2>
+          <p>Answered from every recording, with the conversations it came from.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</main>
+
+<footer class="foot foot--min">
+  <div class="wrap foot__row">
+    <p class="fine">Talk. Remember. Onvoice does.</p>
+    <p class="fine">© 2026 Onvoice</p>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+</body>
+</html>

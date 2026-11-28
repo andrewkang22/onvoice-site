@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-brand="mascot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Onvoice</title>
+<meta name="description" content="What stays on your iPhone, what leaves it, and why.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101415" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Privacy · Onvoice">
+<meta property="og:description" content="What stays on your iPhone, what leaves it, and why.">
+<meta property="og:url" content="https://onvoice.org/privacy">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="face" viewBox="0 0 100 100">
+    <rect x="32.3" y="38.1" width="12.5" height="15.5" rx="6.25" stroke="none"/>
+    <rect x="56.5" y="40.6" width="12.5" height="11.2" rx="5.6" stroke="none"/>
+    <path d="M40.32 58.18A15.1 15.1 0 0 0 61.68 58.18" fill="none" stroke-width="5.8" stroke-linecap="round" transform="rotate(-20 51 47.5)"/>
+  </symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap nav__row">
+    <a class="logo" href="/" aria-label="Onvoice, home">
+      <span class="orb" aria-hidden="true"><svg><use href="#face"/></svg></span><span class="logo__word" aria-hidden="true">nvoice</span>
+    </a>
+    <nav class="nav__links" aria-label="Pages">
+      <a href="/product">Product</a>
+      <a href="/day">A day</a>
+      <a href="/privacy" aria-current="page">Privacy</a>
+      <a class="nav__cta" href="/pilot" data-pilot>Pilot<span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <header class="page__head reveal">
+      <p class="eyebrow">Privacy</p>
+      <h1 class="title">Private by <em>architecture.</em></h1>
+      <p class="lede">Something that listens all day should be upfront about where things go. So here’s all of it.</p>
+    </header>
+
+    <div class="ledger">
+      <section class="reveal" style="--d:0">
+        <div class="ledger__head"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2.2"/><path class="i-shackle" d="M9 11V8.2a3 3 0 0 1 6 0V11"/><circle class="i-dot" cx="12" cy="15.5" r="1.1"/></svg></span><h2>Stays on your phone</h2></div>
+        <ul>
+          <li><b>Audio</b><span>Deleted once it’s processed.</span></li>
+          <li><b>Transcription and speakers</b><span>Done by the phone itself.</span></li>
+          <li><b>Recordings, notes, to-dos</b><span>Yours to export or clear.</span></li>
+          <li><b>Memory search</b><span>The index lives on the phone too.</span></li>
+        </ul>
+      </section>
+      <section class="reveal" style="--d:1">
+        <div class="ledger__head"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 6H7.5A2.5 2.5 0 0 0 5 8.5v8A2.5 2.5 0 0 0 7.5 19h8a2.5 2.5 0 0 0 2.5-2.5V13"/><g class="i-arrow"><path d="M14 5h5v5"/><path d="M19 5l-7 7"/></g></svg></span><h2>Leaves it, and why</h2></div>
+        <ul>
+          <li><b>Transcript text</b><span>To write your note.</span><small>Google Gemini</small></li>
+          <li><b>The passages a question needs</b><span>To answer it.</span><small>Google Gemini</small></li>
+          <li><b>Spoken replies</b><span>To read them aloud.</span><small>ElevenLabs</small></li>
+          <li><b>Your email and daily counts</b><span>To sign you in. Never what was said.</span><small>Supabase</small></li>
+        </ul>
+      </section>
+    </div>
+
+    <p class="aside reveal" style="--d:2"><span class="orb" aria-hidden="true"><svg><use href="#face"/></svg></span>Recording is teal, never red. Red means you’re being watched. Teal means someone’s listening for you.</p>
+  </div>
+</main>
+
+<footer class="foot foot--min">
+  <div class="wrap foot__row">
+    <p class="fine">Talk. Remember. Onvoice does.</p>
+    <p class="fine">© 2026 Onvoice</p>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+</body>
+</html>

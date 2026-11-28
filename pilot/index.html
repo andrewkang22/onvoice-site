@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-brand="mascot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The pilot · Onvoice</title>
+<meta name="description" content="Onvoice is in a small private pilot on TestFlight.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101415" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="The pilot · Onvoice">
+<meta property="og:description" content="Onvoice is in a small private pilot on TestFlight.">
+<meta property="og:url" content="https://onvoice.org/pilot">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="face" viewBox="0 0 100 100">
+    <rect x="32.3" y="38.1" width="12.5" height="15.5" rx="6.25" stroke="none"/>
+    <rect x="56.5" y="40.6" width="12.5" height="11.2" rx="5.6" stroke="none"/>
+    <path d="M40.32 58.18A15.1 15.1 0 0 0 61.68 58.18" fill="none" stroke-width="5.8" stroke-linecap="round" transform="rotate(-20 51 47.5)"/>
+  </symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap nav__row">
+    <a class="logo" href="/" aria-label="Onvoice, home">
+      <span class="orb" aria-hidden="true"><svg><use href="#face"/></svg></span><span class="logo__word" aria-hidden="true">nvoice</span>
+    </a>
+    <nav class="nav__links" aria-label="Pages">
+      <a href="/product">Product</a>
+      <a href="/day">A day</a>
+      <a href="/privacy">Privacy</a>
+      <a class="nav__cta" href="/pilot" data-pilot aria-current="page">Pilot<span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <div class="pilot2">
+      <span class="ic ic--lg reveal" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="i-plane"><path d="M20.5 3.5L3.5 10.5l7 2.5 2.5 7z"/><path d="M10.5 13l10-9.5"/></g></svg></span>
+      <header class="page__head reveal" style="--d:1">
+        <p class="eyebrow">The pilot</p>
+        <h1 class="display">Try it for a <em>week.</em></h1>
+        <p class="lede">Small group for now: students and founders. iPhone with iOS 17 or later, English only.</p>
+      </header>
+      <div class="pilot__act reveal" style="--d:2">
+        <a class="btn" href="#" data-pilot data-pilot-primary hidden>Join the pilot</a>
+        <p class="fine" data-pilot-note>Invites go out by hand. If you know one of us, ask.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="foot foot--min">
+  <div class="wrap foot__row">
+    <p class="fine">Talk. Remember. Onvoice does.</p>
+    <p class="fine">© 2026 Onvoice</p>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+</body>
+</html>
