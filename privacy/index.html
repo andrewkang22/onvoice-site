@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy · Onvoice</title>
-<meta name="description" content="What stays on your iPhone, what leaves it, and why.">
+<meta name="description" content="Your audio and your memory never leave your iPhone. Hard tasks go out as anonymized jobs, and the voice only sees the reply.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101415" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="Privacy · Onvoice">
-<meta property="og:description" content="What stays on your iPhone, what leaves it, and why.">
+<meta property="og:description" content="Your audio and your memory never leave your iPhone. Hard tasks go out as anonymized jobs, and the voice only sees the reply.">
 <meta property="og:url" content="https://onvoice.org/privacy">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,6 +23,10 @@
     <rect x="32.3" y="38.1" width="12.5" height="15.5" rx="6.25" stroke="none"/>
     <rect x="56.5" y="40.6" width="12.5" height="11.2" rx="5.6" stroke="none"/>
     <path d="M40.32 58.18A15.1 15.1 0 0 0 61.68 58.18" fill="none" stroke-width="5.8" stroke-linecap="round" transform="rotate(-20 51 47.5)"/>
+  </symbol>
+  <symbol id="lock" viewBox="0 0 16 16">
+    <path d="M5 7.5V5.2a3 3 0 0 1 6 0v2.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="3" y="7" width="10" height="7.5" rx="2" fill="currentColor"/>
   </symbol>
 </svg>
 
@@ -43,37 +47,151 @@
 <main>
   <header class="wrap lead">
     <h1 class="lead__title">Private by <em>architecture.</em></h1>
-    <p class="lead__lede lede">Something that listens all day should be upfront about where things go. So here’s all of it.</p>
+    <p class="lead__lede lede">Your audio and your personal memory never leave your phone. Hard tasks go to frontier models as anonymized jobs, and the voice only ever sees the reply.</p>
   </header>
 
-  <div class="wrap">
-    <div class="ledger">
-      <section class="reveal" style="--d:0">
-        <h2 class="ledger__head">Stays on your <em>phone</em></h2>
-        <ul>
-          <li><b>Audio</b><span>Deleted once it’s processed.</span></li>
-          <li><b>The transcript, and who said what</b><span>Written by the phone itself, after you stop.</span></li>
-          <li><b>Recordings, notes, to-dos, questions</b><span>Yours to export or clear.</span></li>
-          <li><b>Memory search</b><span>The index lives on the phone too.</span></li>
-          <li><b>Where you are</b><span>Only compared with a place you saved, on the phone. No location history is kept.</span></li>
+  <!-- One request, followed down the stack. With script the section pins and data-step (0 to 6)
+       follows the scroll; without it, or when the picture can't fit the screen, the stack rests
+       finished beside the seven notes. -->
+  <section class="stack" id="stack" aria-labelledby="stackTitle" data-step="rest">
+    <div class="stack__pin">
+      <div class="wrap stack__grid">
+        <div class="stack__fig" aria-hidden="true">
+          <div class="phone">
+            <div class="phone__top">
+              <span>On your iPhone</span>
+              <i class="phone__island"></i>
+              <span class="phone__seal"><svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><path class="lock__shackle" d="M5 7.5V5.2a3 3 0 0 1 6 0v2.3"/><rect class="lock__body" x="3" y="7" width="10" height="7.5" rx="2"/></svg>Locked to it</span>
+            </div>
+            <ol class="layers">
+              <li class="layer is-done" data-at="1">
+                <span class="layer__node"></span>
+                <span class="layer__id"><b>Hear</b><span>Speech to text. Audio deleted.</span></span>
+                <span class="layer__slot slot-hear">
+                  <span class="slot-hear__wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                  <q class="slot-hear__text">Find a venue for Priya’s offsite with the Acme team, under $3k.</q>
+                </span>
+              </li>
+              <li class="layer is-done" data-at="2">
+                <span class="layer__node"></span>
+                <span class="layer__id"><b>Memory</b><span>Recordings, notes, search index</span></span>
+                <span class="layer__slot slot-mem">
+                  <span class="slot-mem__hit"><svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><path class="lock__shackle" d="M5 7.5V5.2a3 3 0 0 1 6 0v2.3"/><rect class="lock__body" x="3" y="7" width="10" height="7.5" rx="2"/></svg><span><b>Priya</b> leads partnerships at Acme</span></span>
+                  <small>Read here. Never sent.</small>
+                </span>
+              </li>
+              <li class="layer is-done" data-at="3">
+                <span class="layer__node"></span>
+                <span class="layer__id"><b>Route</b><span>An on-device model picks the path</span></span>
+                <span class="layer__slot slot-route">
+                  <span class="slot-route__opt">Answer here</span>
+                  <span class="slot-route__opt slot-route__opt--go">Frontier model</span>
+                </span>
+              </li>
+              <li class="layer is-done" data-at="4">
+                <span class="layer__node"></span>
+                <span class="layer__id"><b>Anonymize</b><span>Names out, placeholders in</span></span>
+                <span class="layer__slot slot-anon">
+                  <span class="slot-anon__job">Venue for <span class="swap"><span>Priya</span><span>PERSON_1</span></span>’s offsite with <span class="swap"><span>Acme</span><span>ORG_1</span></span></span>
+                  <span class="slot-anon__key"><svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><path class="lock__shackle" d="M5 7.5V5.2a3 3 0 0 1 6 0v2.3"/><rect class="lock__body" x="3" y="7" width="10" height="7.5" rx="2"/></svg>Key stays here</span>
+                </span>
+              </li>
+            </ol>
+            <span class="phone__edge">The edge of your iPhone</span>
+          </div>
+
+          <div class="cross">
+            <span class="wire is-done" data-at="5"><i class="wire__dot wire__dot--down"></i><i class="wire__dot wire__dot--up"></i><span class="wire__tag">Anonymized job</span></span>
+            <span class="wire is-done" data-at="6"><i class="wire__dot wire__dot--down"></i><span class="wire__tag">Reply text</span></span>
+          </div>
+
+          <div class="cloud">
+            <div class="far is-done" data-at="5">
+              <span class="far__id"><b>Frontier model</b><span>Sees the anonymized job</span></span>
+              <span class="far__slot">
+                <span class="far__in">Venue for PERSON_1’s offsite with ORG_1, under $3k</span>
+                <span class="far__out">Three venues for PERSON_1, from $2.4k</span>
+              </span>
+            </div>
+            <div class="far is-done" data-at="6">
+              <span class="far__id"><b>Voice</b><span>Sees the reply it reads</span></span>
+              <span class="far__slot">
+                <span class="far__wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <q class="far__line">Found three venues for Priya’s offsite, all under $3k.</q>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack__side">
+          <h2 class="visually-hidden" id="stackTitle">One request, through the stack</h2>
+          <ol class="stack__notes">
+            <li class="stack__note" data-at="0">
+              <h3>Built in <em>layers.</em></h3>
+              <p>Everything that knows you sits on your iPhone. Follow one request down the stack, and see the only two things that ever cross its edge.</p>
+            </li>
+            <li class="stack__note" data-at="1">
+              <h3>It hears, then forgets the <em>sound.</em></h3>
+              <p>Speech becomes text on the phone, who said what included. The audio is deleted right there, and goes nowhere.</p>
+            </li>
+            <li class="stack__note" data-at="2">
+              <h3>Your memory stays <em>put.</em></h3>
+              <p>Recordings, notes and the index that searches them are locked to this phone. Onvoice reads them here to know who Priya is, and sends none of it.</p>
+            </li>
+            <li class="stack__note" data-at="3">
+              <h3>Small things finish <em>here.</em></h3>
+              <p>A model on the phone picks the path. A reminder or a question about your day is answered on the device. Research like this is a hard task, so it moves on.</p>
+            </li>
+            <li class="stack__note" data-at="4">
+              <h3>Then the names come <em>out.</em></h3>
+              <p>People, companies, emails, numbers and places become placeholders. The key that maps them back never leaves the phone.</p>
+            </li>
+            <li class="stack__note" data-at="5">
+              <h3>The cloud gets a job, not <em>you.</em></h3>
+              <p>A frontier model does the hard part from the anonymized job alone, and answers in placeholders. It never learns who it’s for.</p>
+            </li>
+            <li class="stack__note" data-at="6">
+              <h3>The voice hears only the <em>reply.</em></h3>
+              <p>Back on the phone, the names go back in. The voice gets the finished reply to read aloud. No audio, no memory, no request.</p>
+            </li>
+          </ol>
+          <div class="stack__ticks" aria-hidden="true"><i data-at="0"></i><i data-at="1"></i><i data-at="2"></i><i data-at="3"></i><i data-at="4"></i><i data-at="5"></i><i data-at="6"></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap where" aria-labelledby="whereTitle">
+    <div class="where__head">
+      <h2 class="where__title" id="whereTitle">Everything that crosses the <em>edge.</em></h2>
+      <p class="prose">The whole map. What stays is locked to your phone; everything else leaves in one form only.</p>
+    </div>
+    <div class="where__map">
+      <div class="keep reveal" style="--d:0">
+        <p class="keep__head"><span>Never leaves your iPhone</span><svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><path class="lock__shackle" d="M5 7.5V5.2a3 3 0 0 1 6 0v2.3"/><rect class="lock__body" x="3" y="7" width="10" height="7.5" rx="2"/></svg></p>
+        <ul class="keep__list">
+          <li style="--i:0"><svg class="keep__lock" aria-hidden="true"><use href="#lock"/></svg>Your audio</li>
+          <li style="--i:1"><svg class="keep__lock" aria-hidden="true"><use href="#lock"/></svg>Transcripts, and who said what</li>
+          <li style="--i:2"><svg class="keep__lock" aria-hidden="true"><use href="#lock"/></svg>Recordings and notes</li>
+          <li style="--i:3"><svg class="keep__lock" aria-hidden="true"><use href="#lock"/></svg>Memory and its search index</li>
+          <li style="--i:4"><svg class="keep__lock" aria-hidden="true"><use href="#lock"/></svg>Quick personal tasks</li>
+          <li style="--i:5"><svg class="keep__lock" aria-hidden="true"><use href="#lock"/></svg>The placeholder key</li>
+          <li style="--i:6"><svg class="keep__lock" aria-hidden="true"><use href="#lock"/></svg>Where you are</li>
         </ul>
-      </section>
-      <section class="reveal" style="--d:1">
-        <h2 class="ledger__head">Leaves it, and <em>why</em></h2>
-        <ul>
-          <li><b>Transcript text</b><span>To write your note, sort your to-dos and add events. Your first name and what you told it at setup go along.</span><small>Google Gemini</small></li>
-          <li><b>The passages a question needs</b><span>To answer it. Asking your whole history sends more of it: notes, the transcripts it needs, and the chat so far.</span><small>Google Gemini</small></li>
-          <li><b>Spoken replies</b><span>To read them aloud.</span><small>ElevenLabs</small></li>
-          <li><b>Questions for Claude or ChatGPT</b><span>Through your own shortcut and account. Onvoice never sees your sign-in.</span><small>Claude, ChatGPT</small></li>
-          <li><b>Events you add</b><span>Only if you connect Google Calendar.</span><small>Google Calendar</small></li>
-          <li><b>Your account and daily counts</b><span>Email, name, time zone and settings, to sign you in. Counts, never what was said.</span><small>Supabase</small></li>
-          <li><b>Messages to friends</b><span>Sealed on your phone before they’re sent. The server sees who and when, never what.</span><small>Supabase</small></li>
-        </ul>
-      </section>
+        <p class="keep__foot">Yours to export or clear, any time.</p>
+      </div>
+      <ul class="dest">
+        <li class="reveal" style="--d:1"><b>Frontier models</b><p>Hard tasks, as anonymized jobs. No names, no memory, no audio.</p></li>
+        <li class="reveal" style="--d:2"><b>The voice</b><p>The reply it reads aloud, and nothing else.</p></li>
+        <li class="reveal" style="--d:3"><b>Claude or ChatGPT</b><p>What you hand off, through your own account. Onvoice never sees your sign-in.</p></li>
+        <li class="reveal" style="--d:4"><b>Your calendar</b><p>Events you add, once you connect Google Calendar.</p></li>
+        <li class="reveal" style="--d:5"><b>Friends</b><p>Messages sealed on your phone before they’re sent. The server sees who and when, never what.</p></li>
+        <li class="reveal" style="--d:6"><b>Your account</b><p>Email, name and settings to sign you in, and daily counts. Never what was said.</p></li>
+      </ul>
     </div>
 
     <p class="aside reveal" style="--d:2"><span class="orb" aria-hidden="true"><svg><use href="#face"/></svg></span>Recording is teal, never red. Red means you’re being watched. Teal means someone’s listening for you.</p>
-  </div>
+  </section>
 </main>
 
 <footer class="foot foot--min">

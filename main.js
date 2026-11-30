@@ -201,8 +201,9 @@ if (seq && !reduceMotion) {
     const y1 = a.top - box.top - 2;
     const x2 = b.left + b.width / 2 - box.left;
     const y2 = b.bottom - box.top + 6;
-    const lift = Math.max(24, (y1 - y2) * 0.55);
-    const bow = Math.min(40, Math.abs(x1 - x2) * 0.2 + 16);
+    // Gentle S-curve: the control points stay inside the gap, so the line never hooks back.
+    const lift = Math.max(0, y1 - y2) * 0.42;
+    const bow = Math.min(16, Math.abs(x1 - x2) * 0.1);
     const d = `M${x1.toFixed(1)} ${y1.toFixed(1)} C${(x1 - bow).toFixed(1)} ${(y1 - lift).toFixed(1)} ${(x2 - bow).toFixed(1)} ${(y2 + lift).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
     if (d !== lastD) {
       path.setAttribute('d', d);
@@ -254,51 +255,121 @@ if (seq && !reduceMotion) {
   if (document.fonts) document.fonts.ready.then(() => { lastD = ''; if (fit()) update(); });
 }
 
-// ---------- Product: each request writes itself in, then its result ----------
-function splitWords(node, start = 0) {
-  let i = start;
-  for (const child of [...node.childNodes]) {
-    if (child.nodeType === Node.TEXT_NODE) {
-      const frag = document.createDocumentFragment();
-      for (const part of child.textContent.split(/(\s+)/)) {
-        if (!part) continue;
-        if (/^\s+$/.test(part)) {
-          frag.appendChild(document.createTextNode(part));
-        } else {
-          const word = el('span', 'sw', part);
-          word.style.setProperty('--i', String(i++));
-          frag.appendChild(word);
-        }
-      }
-      child.replaceWith(frag);
-    } else if (child.nodeType === Node.ELEMENT_NODE) {
-      i = splitWords(child, i);
+// ---------- Privacy: one request, down the stack ----------
+// Pins while you scroll; each seventh of the scroll is one step. Every part tagged data-at is
+// .is-live on its own step and .is-done after it. Without the pin it rests with all of it done.
+const stack = document.getElementById('stack');
+if (stack && !reduceMotion) {
+  const pin = stack.querySelector('.stack__pin');
+  const grid = stack.querySelector('.stack__grid');
+  const parts = [...stack.querySelectorAll('[data-at]')];
+  const steps = 7;
+  let step = -1;
+  let queued = false;
+
+  function paint(s) {
+    stack.dataset.step = String(s);
+    for (const part of parts) {
+      const at = Number(part.dataset.at);
+      part.classList.toggle('is-live', at === s);
+      part.classList.toggle('is-done', at < s);
     }
   }
-  return i;
+
+  function rest() {
+    stack.dataset.step = 'rest';
+    for (const part of parts) {
+      part.classList.remove('is-live');
+      part.classList.add('is-done');
+    }
+  }
+
+  function fit() {
+    stack.classList.add('stack--live');
+    if (grid.offsetHeight > pin.clientHeight) {
+      stack.classList.remove('stack--live');
+      rest();
+      step = -1;
+      return false;
+    }
+    return true;
+  }
+
+  function update() {
+    queued = false;
+    if (!stack.classList.contains('stack--live')) return;
+    const top = stack.getBoundingClientRect().top;
+    const range = stack.offsetHeight - pin.offsetHeight;
+    const p = Math.min(Math.max((nav.offsetHeight - top) / range, 0), 0.9999);
+    const s = Math.min(steps - 1, Math.floor(p * steps));
+    if (s !== step) {
+      step = s;
+      paint(s);
+    }
+  }
+
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+
+  if (fit()) update();
+  window.addEventListener('scroll', queue, { passive: true });
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      step = -1;
+      if (fit()) update();
+    }, 120);
+  });
+  if (document.fonts) document.fonts.ready.then(() => { step = -1; if (fit()) update(); });
 }
 
-const saidRows = document.querySelectorAll('.said__row');
-if (saidRows.length) {
-  if (reduceMotion || !('IntersectionObserver' in window)) {
-    saidRows.forEach((row) => row.classList.add('is-on'));
-  } else {
-    saidRows.forEach((row) => {
-      const words = splitWords(row.querySelector('.said__ask'));
-      row.style.setProperty('--n', String(words));
+// ---------- Product: seven asks, each played out in the stage beside it ----------
+const asks = document.getElementById('asks');
+if (asks) {
+  const items = [...asks.querySelectorAll('.asks__item')];
+  const outs = [...asks.querySelectorAll('.out')];
+  const stage = asks.querySelector('.asks__stage');
+  let cur = 0;
+  outs.forEach((o) => [...o.children].forEach((c, k) => c.style.setProperty('--k', String(k))));
+  function show(i) {
+    cur = (i + items.length) % items.length;
+    items.forEach((b, j) => {
+      b.setAttribute('aria-pressed', String(j === cur));
+      b.classList.toggle('is-past', j < cur);
     });
-    const rowSeen = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.add('is-on');
-          rowSeen.unobserve(entry.target);
-        }
-      },
-      { rootMargin: '0px 0px -18% 0px', threshold: 0.5 },
-    );
-    saidRows.forEach((row) => rowSeen.observe(row));
+    outs.forEach((o, j) => o.classList.toggle('is-on', j === cur));
   }
+  // Announce a result only when someone picked it, not on every turn of the autoplay.
+  items.forEach((b, i) => b.addEventListener('click', () => { stage.setAttribute('aria-live', 'polite'); show(i); }));
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    asks.classList.add('is-static');
+  } else {
+    asks.addEventListener('animationend', (e) => {
+      if (e.animationName === 'asks-fill') show(cur + 1);
+    });
+    new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) asks.classList.toggle('is-playing', e.isIntersecting);
+      },
+      { threshold: 0.35 },
+    ).observe(asks);
+    // Hold still while someone reads the result or moves through the list by keyboard.
+    stage.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') asks.classList.add('is-paused');
+    });
+    stage.addEventListener('pointerleave', () => asks.classList.remove('is-paused'));
+    asks.addEventListener('focusin', (e) => {
+      if (e.target.matches(':focus-visible')) asks.classList.add('is-paused');
+    });
+    asks.addEventListener('focusout', (e) => {
+      if (!asks.contains(e.relatedTarget)) asks.classList.remove('is-paused');
+    });
+  }
+  show(0);
 }
 
 // ---------- Product: a follow-up, played once ----------
