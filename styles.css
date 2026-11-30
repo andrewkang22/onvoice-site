@@ -214,6 +214,29 @@ h3 em {
   font-size: 14px;
 }
 
+/* The second call to action: a button too, but light, so the black one still leads. */
+.btn--quiet {
+  gap: 8px;
+  background: var(--fill);
+  color: var(--ink);
+  transition: transform 0.18s var(--ease), background-color 0.18s;
+}
+
+.btn--quiet:hover {
+  opacity: 1;
+  background: var(--fill-strong);
+}
+
+.btn--quiet span {
+  font-size: 0.9em;
+  font-weight: 500;
+  transition: transform 0.18s var(--ease);
+}
+
+.btn--quiet:hover span {
+  transform: translate(1px, -1px);
+}
+
 .textlink {
   font-size: 15px;
   font-weight: 500;
@@ -226,21 +249,6 @@ h3 em {
 .textlink:hover {
   color: var(--ink);
   border-color: var(--ink);
-}
-
-.textlink--go {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-}
-
-.textlink--go span {
-  font-size: 0.87em;
-  transition: transform 0.18s var(--ease);
-}
-
-.textlink--go:hover span {
-  transform: translate(1px, -1px);
 }
 
 /* ---------- Logo and orb ---------- */
@@ -738,23 +746,24 @@ html.home .hero__copy .lede {
 
 html.home .hero__cta {
   margin-top: clamp(20px, 4svh, 36px);
+  gap: 12px;
 }
 
 html.home .hero__meta {
   margin-top: clamp(16px, 3svh, 30px);
 }
 
-/* On the landing page the page links are the way in, so they read a size up. */
+/* On the landing page the page links are the way in, so they read well up in size. */
 html.home .nav__links {
-  gap: 34px;
+  gap: 40px;
 }
 
 html.home .nav__links a {
-  font-size: 16px;
+  font-size: 18px;
 }
 
 html.home .nav__cta span {
-  font-size: 13.5px;
+  font-size: 15px;
 }
 
 /* The wall takes the height that's left, and the phone stands in it. */
@@ -4005,11 +4014,11 @@ html:not(.js) .asks__list {
   }
 
   html.home .nav__links a {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   html.home .nav__links {
-    gap: 18px;
+    gap: 16px;
   }
 
   .device {
@@ -4090,18 +4099,31 @@ html:not(.js) .asks__list {
   }
 
   html.home .nav__links a {
+    font-size: 15px;
+  }
+
+  html.home .hero__cta .btn {
+    padding: 0 18px;
+  }
+}
+
+@media (max-width: 360px) {
+  html.home .nav__links a {
     font-size: 14px;
   }
 }
 
-/* The narrowest phones have no room to spare. */
+/* The narrowest phones have no room to spare: smaller links, and the page may scroll
+   if the two buttons wrap. */
 @media (max-width: 340px) {
-  html.home .nav__links {
-    gap: 14px;
-  }
-
   html.home .nav__links a {
     font-size: 13px;
+  }
+
+  html.home,
+  html.home body {
+    height: auto;
+    overflow: auto;
   }
 }
 
