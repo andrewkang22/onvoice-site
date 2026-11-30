@@ -3795,6 +3795,8 @@ html:not(.js) .asks__list {
     display: flex;
     align-items: center;
     gap: 22px;
+    /* The ruler's dot travels by translating a full-width box; keep that box from widening the page. */
+    overflow-x: clip;
     margin: 0 calc(var(--gutter) * -1) clamp(24px, 5svh, 40px);
     padding: 10px var(--gutter);
     background: color-mix(in srgb, var(--bg) 90%, transparent);
