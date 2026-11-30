@@ -40,31 +40,34 @@
   </div>
 </header>
 
-<main class="page">
-  <div class="wrap">
-    <header class="page__head reveal">
-      <p class="eyebrow">Privacy</p>
-      <h1 class="title">Private by <em>architecture.</em></h1>
-      <p class="lede">Something that listens all day should be upfront about where things go. So here’s all of it.</p>
-    </header>
+<main>
+  <header class="wrap lead">
+    <h1 class="lead__title">Private by <em>architecture.</em></h1>
+    <p class="lead__lede lede">Something that listens all day should be upfront about where things go. So here’s all of it.</p>
+  </header>
 
+  <div class="wrap">
     <div class="ledger">
       <section class="reveal" style="--d:0">
-        <div class="ledger__head"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2.2"/><path class="i-shackle" d="M9 11V8.2a3 3 0 0 1 6 0V11"/><circle class="i-dot" cx="12" cy="15.5" r="1.1"/></svg></span><h2>Stays on your phone</h2></div>
+        <h2 class="ledger__head">Stays on your <em>phone</em></h2>
         <ul>
           <li><b>Audio</b><span>Deleted once it’s processed.</span></li>
-          <li><b>Transcription and speakers</b><span>Done by the phone itself.</span></li>
-          <li><b>Recordings, notes, to-dos</b><span>Yours to export or clear.</span></li>
+          <li><b>The transcript, and who said what</b><span>Written by the phone itself, after you stop.</span></li>
+          <li><b>Recordings, notes, to-dos, questions</b><span>Yours to export or clear.</span></li>
           <li><b>Memory search</b><span>The index lives on the phone too.</span></li>
+          <li><b>Where you are</b><span>Only compared with a place you saved, on the phone. No location history is kept.</span></li>
         </ul>
       </section>
       <section class="reveal" style="--d:1">
-        <div class="ledger__head"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 6H7.5A2.5 2.5 0 0 0 5 8.5v8A2.5 2.5 0 0 0 7.5 19h8a2.5 2.5 0 0 0 2.5-2.5V13"/><g class="i-arrow"><path d="M14 5h5v5"/><path d="M19 5l-7 7"/></g></svg></span><h2>Leaves it, and why</h2></div>
+        <h2 class="ledger__head">Leaves it, and <em>why</em></h2>
         <ul>
-          <li><b>Transcript text</b><span>To write your note.</span><small>Google Gemini</small></li>
-          <li><b>The passages a question needs</b><span>To answer it.</span><small>Google Gemini</small></li>
+          <li><b>Transcript text</b><span>To write your note, sort your to-dos and add events. Your first name and what you told it at setup go along.</span><small>Google Gemini</small></li>
+          <li><b>The passages a question needs</b><span>To answer it. Asking your whole history sends more of it: notes, the transcripts it needs, and the chat so far.</span><small>Google Gemini</small></li>
           <li><b>Spoken replies</b><span>To read them aloud.</span><small>ElevenLabs</small></li>
-          <li><b>Your email and daily counts</b><span>To sign you in. Never what was said.</span><small>Supabase</small></li>
+          <li><b>Questions for Claude or ChatGPT</b><span>Through your own shortcut and account. Onvoice never sees your sign-in.</span><small>Claude, ChatGPT</small></li>
+          <li><b>Events you add</b><span>Only if you connect Google Calendar.</span><small>Google Calendar</small></li>
+          <li><b>Your account and daily counts</b><span>Email, name, time zone and settings, to sign you in. Counts, never what was said.</span><small>Supabase</small></li>
+          <li><b>Messages to friends</b><span>Sealed on your phone before they’re sent. The server sees who and when, never what.</span><small>Supabase</small></li>
         </ul>
       </section>
     </div>
@@ -75,7 +78,7 @@
 
 <footer class="foot foot--min">
   <div class="wrap foot__row">
-    <p class="fine">Talk. Remember. Onvoice does.</p>
+    <p class="fine">Say it. Onvoice does it.</p>
     <p class="fine">© 2026 Onvoice</p>
   </div>
 </footer>

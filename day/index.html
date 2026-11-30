@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A day · Onvoice</title>
-<meta name="description" content="A day with Onvoice: you stay in the room, it takes the notes.">
+<meta name="description" content="One Tuesday with Onvoice: what it heard, and what it did about it.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101415" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="A day · Onvoice">
-<meta property="og:description" content="A day with Onvoice: you stay in the room, it takes the notes.">
+<meta property="og:description" content="One Tuesday with Onvoice: what it heard, and what it did about it.">
 <meta property="og:url" content="https://onvoice.org/day">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -40,54 +40,144 @@
   </div>
 </header>
 
-<main class="page">
-  <div class="wrap">
-    <header class="page__head reveal">
-      <p class="eyebrow">A day with Onvoice</p>
-      <h1 class="title">You stay in the <em>room.</em></h1>
-      <p class="lede">Taking notes is what pulls you out of a conversation. So it does that part.</p>
-    </header>
+<main>
+  <header class="wrap lead">
+    <h1 class="lead__title">A Tuesday, <em>handled.</em></h1>
+    <p class="lead__lede lede">Seven moments from one day: what Onvoice heard, and what it did about it. You only ever said a sentence.</p>
+  </header>
 
-    <ol class="timeline">
-      <li class="slot2 reveal" style="--d:0">
-        <time>8:55 am</time>
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><circle class="i-ripple" cx="12" cy="13.5" r="3"/><circle class="i-dot" cx="12" cy="13.5" r="1.1"/></svg></span>
-        <div>
-          <h2>One tap from the Lock Screen.</h2>
-          <p>Listening before the meeting starts. That’s the setup.</p>
+  <div class="wrap day" id="day">
+    <!-- The clock follows the moment in the middle of the screen. main.js drives it;
+         without script it rests on the first moment, and each moment carries its own time. -->
+    <aside class="day__aside" aria-hidden="true">
+      <div class="clock" id="dayClock" data-ampm="am">
+        <span class="clock__d" data-slot="h1"><span class="clock__strip"><i></i><i>1</i></span></span><span class="clock__d" data-slot="h2" style="--n:8"><span class="clock__strip"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span><span class="clock__colon">:</span><span class="clock__d" data-slot="m1" style="--n:5"><span class="clock__strip"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i></span></span><span class="clock__d" data-slot="m2" style="--n:5"><span class="clock__strip"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
+        <span class="clock__ampm"><span data-ampm="am">am</span><span data-ampm="pm">pm</span></span>
+      </div>
+      <div class="ruler" id="ruler" style="--f:.057">
+        <span class="ruler__track"></span>
+        <span class="ruler__dot"></span>
+        <span class="ruler__mark" style="--at:0">8 am</span>
+        <span class="ruler__mark" style="--at:.25">noon</span>
+        <span class="ruler__mark" style="--at:.5">4 pm</span>
+        <span class="ruler__mark" style="--at:.75">8 pm</span>
+        <span class="ruler__mark" style="--at:1">midnight</span>
+      </div>
+      <dl class="tally" id="tally">
+        <div><dt>To-dos sorted</dt><dd data-k="todos">0</dd></div>
+        <div><dt>On the calendar</dt><dd data-k="events">0</dd></div>
+        <div><dt>Written for you</dt><dd data-k="written">0</dd></div>
+        <div><dt>Check-ins</dt><dd data-k="checks">0</dd></div>
+      </dl>
+    </aside>
+
+    <ol class="moments">
+      <li class="moment" data-time="8:55" data-ampm="am" data-at="535">
+        <p class="moment__when"><time>8:55 am</time> · Before the weekly sync</p>
+        <div class="la">
+          <div class="la__top"><span class="la__live"><i></i>Listening</span><span>Onvoice</span></div>
+          <div class="la__body">
+            <p>Onvoice is listening.</p>
+            <span class="la__wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
         </div>
+        <p class="moment__note">One tap on the Lock Screen widget. That’s the setup.</p>
       </li>
-      <li class="slot2 reveal" style="--d:1">
-        <time>9:42 am</time>
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path class="i-draw i-tick" pathLength="10" d="M8.2 12.3l2.6 2.6 5-5.4"/></svg></span>
-        <div>
-          <h2>“Hey Onvoice, that one’s for Josh.”</h2>
-          <p>On his list before anyone moves on.</p>
+
+      <li class="moment" data-time="9:42" data-ampm="am" data-at="582" data-add="todos">
+        <p class="moment__when"><time>9:42 am</time> · Weekly sync</p>
+        <div class="heard">
+          <div class="heard__line"><span class="badge">Josh</span><p>Priya wants the deck before Thursday’s call.</p></div>
+          <div class="heard__line"><span class="badge badge--you">You</span><p><span class="wake">Hey Onvoice,</span> that one’s for Josh.</p></div>
         </div>
+        <div class="todo">
+          <span class="todo__box"></span>
+          <span class="todo__text">Send Priya the deck</span>
+          <span class="todo__meta"><span class="chip">For Josh</span><span class="chip">Due Thu</span></span>
+        </div>
+        <p class="moment__note">On Josh’s list before anyone moves on.</p>
       </li>
-      <li class="slot2 reveal" style="--d:2">
-        <time>4:35 pm</time>
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="i-bell"><path d="M7 16v-4.5a5 5 0 0 1 10 0V16l1.5 2h-13z"/><path d="M10.5 20.5a1.6 1.6 0 0 0 3 0"/></g></svg></span>
-        <div>
-          <h2>“Bio started at 4:30. Everything okay?”</h2>
-          <p>It notices when your day and your calendar disagree. It would rather stay quiet than be wrong.</p>
-        </div>
+
+      <li class="moment" data-time="10:31" data-ampm="am" data-at="631" data-add="todos:2 written">
+        <p class="moment__when"><time>10:31 am</time> · The sync ends</p>
+        <article class="note">
+          <header><h3>Weekly sync</h3><p>48 min · 4 people</p></header>
+          <p class="note__sum">Beta moves to the 15th so Priya can review it first. Josh owns the release notes.</p>
+          <p class="note__label">Next steps</p>
+          <ul>
+            <li><span class="todo__box"></span>Set up a call with Priya on Thursday</li>
+            <li><span class="todo__box"></span>Draft the release notes<span class="chip">For Josh</span></li>
+          </ul>
+        </article>
+        <p class="moment__note">You stopped listening. The note was already waiting, with what’s next.</p>
       </li>
-      <li class="slot2 reveal" style="--d:3">
-        <time>11:10 pm</time>
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="i-search"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M14.6 14.6l4.4 4.4"/></g></svg></span>
-        <div>
-          <h2>“What did we decide on pricing?”</h2>
-          <p>Answered from every recording, with the conversations it came from.</p>
+
+      <li class="moment" data-time="12:10" data-ampm="pm" data-at="730" data-add="events">
+        <p class="moment__when"><time>12:10 pm</time> · Coffee with Sam</p>
+        <div class="heard">
+          <div class="heard__line"><span class="badge badge--you">You</span><p><span class="wake">Hey Onvoice,</span> put lunch with Sam on Friday at noon.</p></div>
         </div>
+        <div class="event">
+          <span class="event__day"><small>Fri</small>12:00</span>
+          <span class="event__text"><b>Lunch with Sam</b><small>Google Calendar · 1 hr</small></span>
+        </div>
+        <p class="moment__note">“Lunch with Sam added to your Google Calendar,” it says, and you keep talking.</p>
+      </li>
+
+      <li class="moment" data-time="4:35" data-ampm="pm" data-at="995" data-add="checks written">
+        <p class="moment__when"><time>4:35 pm</time> · Bio started at 4:30</p>
+        <div class="notif">
+          <span class="notif__icon orb"><svg><use href="#face"/></svg></span>
+          <div class="notif__text"><b>Onvoice</b><p>Are you in Bio right now?</p></div>
+          <div class="notif__acts"><span>On my way</span><span>Skipping today</span><span class="is-picked">I’m sick</span></div>
+        </div>
+        <div class="draft">
+          <p class="draft__q">Let your instructor know about Bio?</p>
+          <p class="draft__body">Hi Dr. Okafor, I’m sick today and won’t make it to Bio. I’ll catch up on what I missed. Thanks, Alex</p>
+          <p class="draft__act">Open in Mail</p>
+        </div>
+        <p class="moment__note">Only for classes you asked it to check on. It drafts the note; you send it.</p>
+      </li>
+
+      <li class="moment" data-time="6:20" data-ampm="pm" data-at="1100" data-add="written">
+        <p class="moment__when"><time>6:20 pm</time> · Study group</p>
+        <div class="heard">
+          <div class="heard__line"><span class="badge badge--you">You</span><p><span class="wake">Hey Onvoice,</span> make a doc of the plan we just agreed.</p></div>
+        </div>
+        <article class="doc">
+          <h3>Study plan for Thursday</h3>
+          <p><b>Wednesday</b> Ana and Leo split problem set 4.</p>
+          <p><b>Thursday</b> Everyone brings two practice questions.</p>
+          <p><b>Before the exam</b> One last review, at 7 in the library.</p>
+        </article>
+        <p class="moment__note">Written from the last twenty minutes of the conversation, and open on your screen.</p>
+      </li>
+
+      <li class="moment" data-time="11:10" data-ampm="pm" data-at="1390">
+        <p class="moment__when"><time>11:10 pm</time> · Before bed</p>
+        <div class="ask">
+          <p class="ask__q">What did we decide about the beta?</p>
+          <p class="ask__a">It moves to the 15th, so Priya can review it first. Josh is writing the release notes.</p>
+          <p class="ask__from"><span>Weekly sync</span><span>9:42 am</span></p>
+        </div>
+        <p class="moment__note">Ask your whole history, and see which conversation each answer came from.</p>
       </li>
     </ol>
   </div>
+
+  <section class="wrap close">
+    <p class="close__line">Your day, with the follow-through <em>built in.</em></p>
+    <div class="close__act">
+      <a class="btn" href="/pilot" data-pilot>Join the pilot</a>
+      <a class="textlink" href="/product">How it works</a>
+    </div>
+    <p class="fine close__fine">Your memory lives on your phone. <a class="textlink textlink--fine" href="/privacy">What leaves it, and why</a></p>
+  </section>
 </main>
 
 <footer class="foot foot--min">
   <div class="wrap foot__row">
-    <p class="fine">Talk. Remember. Onvoice does.</p>
+    <p class="fine">Say it. Onvoice does it.</p>
     <p class="fine">© 2026 Onvoice</p>
   </div>
 </footer>

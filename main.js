@@ -163,3 +163,272 @@ if (transcript && !reduceMotion) {
     clock.textContent = `${m}:${s}`;
   }, 1000);
 }
+
+// ---------- Product: one sentence, taken apart ----------
+// The section pins while you scroll through it, and each quarter of the scroll is one step:
+// 0 listening, 1 it hears its name, 2 it resolves "that one" and "Josh", 3 it acts.
+const seq = document.getElementById('seq');
+if (seq && !reduceMotion) {
+  const pin = seq.querySelector('.seq__pin');
+  const grid = seq.querySelector('.seq__grid');
+  const talk = seq.querySelector('.seq__talk');
+  const path = document.getElementById('seqPath');
+  const orb = document.getElementById('seqOrb');
+  const from = document.getElementById('refThat');
+  const to = document.getElementById('refDeck');
+  let step = -1;
+  let queued = false;
+  let lastD = '';
+
+  // Pinned only when the whole picture fits on the screen; otherwise it rests, finished.
+  function fit() {
+    seq.classList.add('seq--live');
+    if (grid.offsetHeight > pin.clientHeight) {
+      seq.classList.remove('seq--live');
+      seq.dataset.step = '3';
+      step = -1;
+      return false;
+    }
+    return true;
+  }
+
+  // A line from "that one's" up to "the deck", the thing it refers to.
+  function route() {
+    const box = talk.getBoundingClientRect();
+    const a = from.getBoundingClientRect();
+    const b = to.getBoundingClientRect();
+    const x1 = a.left + a.width / 2 - box.left;
+    const y1 = a.top - box.top - 2;
+    const x2 = b.left + b.width / 2 - box.left;
+    const y2 = b.bottom - box.top + 6;
+    const lift = Math.max(24, (y1 - y2) * 0.55);
+    const bow = Math.min(40, Math.abs(x1 - x2) * 0.2 + 16);
+    const d = `M${x1.toFixed(1)} ${y1.toFixed(1)} C${(x1 - bow).toFixed(1)} ${(y1 - lift).toFixed(1)} ${(x2 - bow).toFixed(1)} ${(y2 + lift).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    if (d !== lastD) {
+      path.setAttribute('d', d);
+      lastD = d;
+    }
+  }
+
+  function update() {
+    queued = false;
+    if (!seq.classList.contains('seq--live')) return;
+    const top = seq.getBoundingClientRect().top;
+    const range = seq.offsetHeight - pin.offsetHeight;
+    const p = Math.min(Math.max((nav.offsetHeight - top) / range, 0), 0.9999);
+    const s = Math.min(3, Math.floor(p * 4));
+    if (s !== step) {
+      if (s === 1 && step < 1) {
+        orb.classList.remove('is-heard');
+        void orb.offsetWidth;
+        orb.classList.add('is-heard');
+      }
+      step = s;
+      seq.dataset.step = String(s);
+    }
+    if (s === 2) {
+      route();
+      const sub = p * 4 - 2;
+      path.style.strokeDashoffset = String(Math.max(0, 1 - sub * 1.8));
+    } else if (s < 2) {
+      path.style.strokeDashoffset = '1';
+    }
+  }
+
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+
+  if (fit()) update();
+  window.addEventListener('scroll', queue, { passive: true });
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      lastD = '';
+      if (fit()) update();
+    }, 120);
+  });
+  if (document.fonts) document.fonts.ready.then(() => { lastD = ''; if (fit()) update(); });
+}
+
+// ---------- Product: each request writes itself in, then its result ----------
+function splitWords(node, start = 0) {
+  let i = start;
+  for (const child of [...node.childNodes]) {
+    if (child.nodeType === Node.TEXT_NODE) {
+      const frag = document.createDocumentFragment();
+      for (const part of child.textContent.split(/(\s+)/)) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) {
+          frag.appendChild(document.createTextNode(part));
+        } else {
+          const word = el('span', 'sw', part);
+          word.style.setProperty('--i', String(i++));
+          frag.appendChild(word);
+        }
+      }
+      child.replaceWith(frag);
+    } else if (child.nodeType === Node.ELEMENT_NODE) {
+      i = splitWords(child, i);
+    }
+  }
+  return i;
+}
+
+const saidRows = document.querySelectorAll('.said__row');
+if (saidRows.length) {
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    saidRows.forEach((row) => row.classList.add('is-on'));
+  } else {
+    saidRows.forEach((row) => {
+      const words = splitWords(row.querySelector('.said__ask'));
+      row.style.setProperty('--n', String(words));
+    });
+    const rowSeen = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-on');
+          rowSeen.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '0px 0px -18% 0px', threshold: 0.5 },
+    );
+    saidRows.forEach((row) => rowSeen.observe(row));
+  }
+}
+
+// ---------- Product: a follow-up, played once ----------
+const convo = document.getElementById('convo');
+if (convo) {
+  const parts = [...convo.children];
+  const windowLine = parts.find((p) => p.classList.contains('convo__wait'));
+  const at = [0, 1100, 2100, 3400, 4500];
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    parts.forEach((p) => p.classList.add('is-on'));
+  } else {
+    const convoSeen = new IntersectionObserver(
+      (entries, observer) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        parts.forEach((p, i) => setTimeout(() => p.classList.add('is-on'), at[i] ?? i * 1000));
+        if (windowLine) setTimeout(() => windowLine.classList.add('is-done'), at[3] + 200);
+      },
+      { threshold: 0.45 },
+    );
+    convoSeen.observe(convo);
+  }
+}
+
+// ---------- A day: the clock, the ruler and the tally follow the moment on screen ----------
+const day = document.getElementById('day');
+if (day) {
+  const moments = [...day.querySelectorAll('.moment')];
+  const dayClock = document.getElementById('dayClock');
+  const ruler = document.getElementById('ruler');
+  const tally = document.getElementById('tally');
+  const slot = (name) => dayClock.querySelector(`[data-slot="${name}"]`);
+  const keys = ['todos', 'events', 'written', 'checks'];
+  const counts = Object.fromEntries(keys.map((k) => [k, tally.querySelector(`[data-k="${k}"]`)]));
+
+  // What each moment adds to the tally, from data-add="todos:2 written".
+  const adds = moments.map((m) => {
+    const out = {};
+    for (const token of (m.dataset.add || '').split(/\s+/).filter(Boolean)) {
+      const [k, n] = token.split(':');
+      out[k] = (out[k] || 0) + (n ? Number(n) : 1);
+    }
+    return out;
+  });
+
+  // The pieces of each moment, in reading order, so they can assemble one after another.
+  const PIECES = [
+    '.moment__when', '.la', '.heard__line', '.todo', '.todo .chip',
+    '.note', '.note header', '.note__sum', '.note__label', '.note li',
+    '.event', '.notif', '.notif__acts', '.draft', '.doc', '.doc > *',
+    '.ask__q', '.ask__a', '.ask__from', '.moment__note',
+  ].join(', ');
+  moments.forEach((m) => {
+    m.querySelectorAll(PIECES).forEach((piece, k) => {
+      piece.classList.add('pc');
+      piece.style.setProperty('--k', String(k));
+    });
+  });
+
+  function setClock(time, ampm) {
+    const [h, m] = time.split(':');
+    const short = h.length === 1;
+    slot('h1').style.setProperty('--n', short ? '0' : '1');
+    slot('h2').style.setProperty('--n', h[h.length - 1]);
+    slot('m1').style.setProperty('--n', m[0]);
+    slot('m2').style.setProperty('--n', m[1]);
+    dayClock.classList.toggle('is-short', short);
+    dayClock.dataset.ampm = ampm;
+  }
+
+  function setTally(upto) {
+    for (const k of keys) {
+      let n = 0;
+      for (let j = 0; j <= upto; j++) n += adds[j][k] || 0;
+      const dd = counts[k];
+      if (dd.textContent === String(n)) continue;
+      dd.textContent = String(n);
+      dd.classList.remove('is-bump');
+      void dd.offsetWidth;
+      dd.classList.add('is-bump');
+    }
+  }
+
+  // The leading "1" of 10, 11 and 12 slides in; for other hours the clock shifts left by its width.
+  const measure = () => dayClock.style.setProperty('--dw', `${slot('h1').offsetWidth}px`);
+  measure();
+  if (document.fonts) document.fonts.ready.then(measure);
+  window.addEventListener('resize', measure);
+
+  let live = -1;
+  function activate(i) {
+    if (i === live || i < 0) return;
+    if (live >= 0) moments[live].classList.remove('is-live');
+    live = i;
+    const m = moments[i];
+    m.classList.add('is-live', 'is-seen');
+    setClock(m.dataset.time, m.dataset.ampm);
+    ruler.style.setProperty('--f', ((Number(m.dataset.at) - 480) / 960).toFixed(4));
+    setTally(i);
+  }
+
+  setClock(moments[0].dataset.time, moments[0].dataset.ampm);
+
+  if (!('IntersectionObserver' in window)) {
+    moments.forEach((m) => m.classList.add('is-seen'));
+    activate(0);
+  } else {
+    if (reduceMotion) moments.forEach((m) => m.classList.add('is-seen'));
+    const momentSeen = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-seen');
+          momentSeen.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '0px 0px -22% 0px' },
+    );
+    // A thin band across the middle of the screen: whichever moment crosses it is "now".
+    const momentLive = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) activate(moments.indexOf(entry.target));
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    moments.forEach((m) => {
+      momentSeen.observe(m);
+      momentLive.observe(m);
+    });
+  }
+}

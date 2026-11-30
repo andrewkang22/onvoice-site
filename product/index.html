@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Product · Onvoice</title>
-<meta name="description" content="Onvoice listens, remembers and acts, on your iPhone.">
+<meta name="description" content="Onvoice keeps up with the conversation while it listens, so one sentence is enough to hand off a task, add an event or write a doc.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101415" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="Product · Onvoice">
-<meta property="og:description" content="Onvoice listens, remembers and acts, on your iPhone.">
+<meta property="og:description" content="Onvoice keeps up with the conversation while it listens, so one sentence is enough to hand off a task, add an event or write a doc.">
 <meta property="og:url" content="https://onvoice.org/product">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,61 +40,142 @@
   </div>
 </header>
 
-<main class="page">
-  <div class="wrap">
-    <header class="page__head reveal">
-      <p class="eyebrow">Product</p>
-      <h1 class="title">It listens. It remembers. It <em>acts.</em></h1>
-      <p class="lede">No setup, no buttons mid-meeting. You talk. It keeps up.</p>
-    </header>
+<main>
+  <header class="wrap lead">
+    <h1 class="lead__title">What one sentence can <em>do.</em></h1>
+    <p class="lead__lede lede">Onvoice keeps up with the conversation while it listens. So when you ask for something, it already knows who and what you mean.</p>
+  </header>
 
-    <div class="items">
-      <article class="item reveal" style="--d:0">
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="i-wave"><line x1="5" y1="10" x2="5" y2="14"/><line x1="8.5" y1="7" x2="8.5" y2="17"/><line x1="12" y1="4.5" x2="12" y2="19.5"/><line x1="15.5" y1="8" x2="15.5" y2="16"/><line x1="19" y1="10.5" x2="19" y2="13.5"/></g></svg></span>
-        <div>
-          <h2>Listens</h2>
-          <p>One tap, from the app or the Lock Screen. It writes down what’s said and who said it, on your phone. The audio never leaves it.</p>
-        </div>
-      </article>
-      <article class="item reveal" style="--d:1">
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path class="i-draw d1" pathLength="10" d="M8.5 8.5h7"/><path class="i-draw d2" pathLength="10" d="M8.5 12h7"/><path class="i-draw d3" pathLength="10" d="M8.5 15.5h4"/></svg></span>
-        <div>
-          <h2>Remembers</h2>
-          <p>When you stop, there’s a note waiting: a title, the key points, what’s next. Not a wall of words.</p>
-        </div>
-      </article>
-      <article class="item reveal" style="--d:2">
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path class="i-draw i-tick" pathLength="10" d="M8.2 12.3l2.6 2.6 5-5.4"/></svg></span>
-        <div>
-          <h2>Acts</h2>
-          <p>Say “Hey Onvoice” mid-conversation. The to-do lands on the right person’s list. Lunch lands on the calendar.</p>
-        </div>
-      </article>
-      <article class="item reveal" style="--d:3">
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.5 4.5h9A2.5 2.5 0 0 1 19 7v6.5a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16h.5A2.5 2.5 0 0 1 5 13.5V7a2.5 2.5 0 0 1 2.5-2.5z"/><g class="i-dots"><circle cx="9" cy="10.25" r="1"/><circle cx="12" cy="10.25" r="1"/><circle cx="15" cy="10.25" r="1"/></g></svg></span>
-        <div>
-          <h2>Answers</h2>
-          <p>Ask anything, weeks later. It answers out loud from your own conversations, and shows which ones.</p>
-        </div>
-      </article>
-    </div>
+  <!-- One request, taken apart. Without script (or with reduced motion) it's the finished
+       conversation beside a plain numbered list; main.js pins it and plays it on scroll. -->
+  <section class="seq" id="seq" data-step="3" aria-label="What happens when you say hey Onvoice">
+    <div class="seq__pin">
+      <div class="wrap seq__grid">
+        <figure class="seq__stage" role="img" aria-label="Josh says Priya wants the deck before Thursday’s call. You say: Hey Onvoice, that one’s for Josh. Onvoice puts Send Priya the deck on Josh’s list.">
+          <div class="seq__bar" aria-hidden="true">
+            <span class="lamp"><i></i>Listening</span>
+            <span class="seq__room">Weekly sync</span>
+          </div>
+          <div class="seq__talk" aria-hidden="true">
+            <div class="seq__line seq__line--a">
+              <span class="badge">Josh</span>
+              <p><span class="d">Priya wants</span> <span class="ref" id="refDeck">the deck</span> <span class="d">before Thursday’s call.</span></p>
+            </div>
+            <div class="seq__line seq__line--b">
+              <span class="badge badge--you">You</span>
+              <p><span class="d">Okay.</span> <span class="seq__wake">Hey Onvoice,</span> <span class="ref" id="refThat">that one’s</span> <span class="d">for</span> <span class="ref ref--who" id="refJosh">Josh.</span></p>
+            </div>
+            <div class="result seq__result">
+              <span class="result__label"><span class="tick"></span>On Josh’s list</span>
+              <span class="result__title">Send Priya the deck</span>
+              <span class="seq__undo">Undo</span>
+            </div>
+            <svg class="seq__link"><path id="seqPath" pathLength="1" d="M0 0"/></svg>
+          </div>
+          <span class="seq__orb" id="seqOrb" aria-hidden="true"><span class="orb"><svg><use href="#face"/></svg></span></span>
+        </figure>
 
-    <div class="says reveal" style="--d:4">
-      <p class="eyebrow">Things people say</p>
-      <ul>
-        <li><span class="wake">Hey Onvoice,</span> when can Priya start?</li>
-        <li><span class="wake">Hey Onvoice,</span> that one’s for Josh.</li>
-        <li><span class="wake">Hey Onvoice,</span> lunch Friday at noon.</li>
-        <li><span class="wake">Hey Onvoice,</span> ask Claude to draft the follow-up.</li>
-      </ul>
-      <p class="fine">One wake phrase, on purpose. Shorter ones go off by accident.</p>
+        <div class="seq__side">
+          <ol class="seq__notes">
+            <li class="seq__note">
+              <h2>It’s already <em>listening.</em></h2>
+              <p>Once you start it, Onvoice keeps up with the room. The last few minutes are always in reach, so you never repeat yourself.</p>
+            </li>
+            <li class="seq__note">
+              <h2>It hears its <em>name.</em></h2>
+              <p>A small model on the phone listens for “hey Onvoice” in the sound itself, and stays out of it when you’re only talking about it.</p>
+            </li>
+            <li class="seq__note">
+              <h2>It knows what you <em>mean.</em></h2>
+              <p>“That one” is the deck Josh just mentioned. “Josh” is who it’s for. There are no commands to learn.</p>
+            </li>
+            <li class="seq__note">
+              <h2>Then it just <em>does</em> it.</h2>
+              <p>The deck lands on Josh’s list, not yours, the moment you finish talking. Changed your mind? Undo.</p>
+            </li>
+          </ol>
+          <div class="seq__ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
+
+  <section class="wrap said" aria-labelledby="saidTitle">
+    <div class="said__head">
+      <h2 class="said__title" id="saidTitle">Ask the way you’d ask a <em>person.</em></h2>
+      <p class="prose">Say “hey Onvoice”, then whatever you mean. It works out what you want, does it, and tells you what it did.</p>
+    </div>
+    <ol class="said__list">
+      <li class="said__row">
+        <p class="said__ask"><span class="said__wake">Hey Onvoice,</span> put lunch with Sam on Friday at noon.</p>
+        <p class="said__done"><span class="tick"></span><span><b>On your calendar</b><small>Google Calendar, Friday 12:00 PM</small></span></p>
+      </li>
+      <li class="said__row">
+        <p class="said__ask"><span class="said__wake">Hey Onvoice,</span> remind me at three to call Mom.</p>
+        <p class="said__done"><span class="tick"></span><span><b>Reminder set</b><small>Today, 3:00 PM</small></span></p>
+      </li>
+      <li class="said__row">
+        <p class="said__ask"><span class="said__wake">Hey Onvoice,</span> I sent Priya the deck.</p>
+        <p class="said__done"><span class="tick"></span><span><b>Off your list</b><small>Done, and gone</small></span></p>
+      </li>
+      <li class="said__row">
+        <p class="said__ask"><span class="said__wake">Hey Onvoice,</span> make a doc of what we just decided.</p>
+        <p class="said__done"><span class="tick"></span><span><b>A doc, on your screen</b><small>Written from this conversation</small></span></p>
+      </li>
+      <li class="said__row">
+        <p class="said__ask"><span class="said__wake">Hey Onvoice,</span> chart how much I recorded this week.</p>
+        <p class="said__done"><span class="tick"></span><span><b>A chart, on your screen</b><small>Drawn from your recordings</small></span></p>
+      </li>
+      <li class="said__row">
+        <p class="said__ask"><span class="said__wake">Hey Onvoice,</span> when did Priya say she could start?</p>
+        <p class="said__done"><span class="tick"></span><span><b>“On the 3rd.”</b><small>Read aloud, from Tuesday’s call</small></span></p>
+      </li>
+      <li class="said__row">
+        <p class="said__ask"><span class="said__wake">Hey Onvoice,</span> ask Claude to draft the follow-up.</p>
+        <p class="said__done"><span class="tick"></span><span><b>Sent to Claude</b><small>Through your own account</small></span></p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="wrap more" aria-labelledby="moreTitle">
+    <div class="more__copy">
+      <h2 class="more__title" id="moreTitle">Then just keep <em>talking.</em></h2>
+      <p class="prose">For a few seconds after it answers, a follow-up doesn’t need its name. Ask the next thing the way you would anyone else.</p>
+    </div>
+    <div class="convo" id="convo" role="img" aria-label="You ask: Hey Onvoice, when can Priya start? Onvoice: On the 3rd, after her notice period. You ask: And Sam? Onvoice: Sam can start on the 10th.">
+      <div class="convo__line" aria-hidden="true">
+        <span class="badge badge--you">You</span>
+        <p><span class="wake">Hey Onvoice,</span> when can Priya start?</p>
+      </div>
+      <div class="convo__reply" aria-hidden="true">
+        <span class="convo__orb"><span class="orb"><svg><use href="#face"/></svg></span></span>
+        <div><p>On the 3rd, after her notice period.</p><small>From Tuesday’s call</small></div>
+      </div>
+      <div class="convo__wait" aria-hidden="true"><span class="lamp"><i></i>Listening for a follow-up</span></div>
+      <div class="convo__line" aria-hidden="true">
+        <span class="badge badge--you">You</span>
+        <p>And Sam? <span class="convo__aside">No “hey Onvoice” needed</span></p>
+      </div>
+      <div class="convo__reply" aria-hidden="true">
+        <span class="convo__orb"><span class="orb"><svg><use href="#face"/></svg></span></span>
+        <div><p>Sam can start on the 10th.</p><small>From last Thursday’s call</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap close">
+    <p class="close__line">Leave it listening. <em>Ask</em> when you need it.</p>
+    <div class="close__act">
+      <a class="btn" href="/pilot" data-pilot>Join the pilot</a>
+      <a class="textlink" href="/day">See a whole day</a>
+    </div>
+    <p class="fine close__fine">Your memory lives on your phone. <a class="textlink textlink--fine" href="/privacy">What leaves it, and why</a></p>
+  </section>
 </main>
 
 <footer class="foot foot--min">
   <div class="wrap foot__row">
-    <p class="fine">Talk. Remember. Onvoice does.</p>
+    <p class="fine">Say it. Onvoice does it.</p>
     <p class="fine">© 2026 Onvoice</p>
   </div>
 </footer>
