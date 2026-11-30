@@ -228,6 +228,21 @@ h3 em {
   border-color: var(--ink);
 }
 
+.textlink--go {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.textlink--go span {
+  font-size: 0.87em;
+  transition: transform 0.18s var(--ease);
+}
+
+.textlink--go:hover span {
+  transform: translate(1px, -1px);
+}
+
 /* ---------- Logo and orb ---------- */
 
 .orb {
@@ -727,6 +742,19 @@ html.home .hero__cta {
 
 html.home .hero__meta {
   margin-top: clamp(16px, 3svh, 30px);
+}
+
+/* On the landing page the page links are the way in, so they read a size up. */
+html.home .nav__links {
+  gap: 34px;
+}
+
+html.home .nav__links a {
+  font-size: 16px;
+}
+
+html.home .nav__cta span {
+  font-size: 13.5px;
 }
 
 /* The wall takes the height that's left, and the phone stands in it. */
@@ -3976,6 +4004,14 @@ html:not(.js) .asks__list {
     font-size: 26px;
   }
 
+  html.home .nav__links a {
+    font-size: 15px;
+  }
+
+  html.home .nav__links {
+    gap: 18px;
+  }
+
   .device {
     padding: 12px 10px 20px;
     border-radius: 30px;
@@ -4047,6 +4083,25 @@ html:not(.js) .asks__list {
 
   .logo {
     font-size: 23px;
+  }
+
+  html.home .nav__links {
+    gap: 12px;
+  }
+
+  html.home .nav__links a {
+    font-size: 14px;
+  }
+}
+
+/* The narrowest phones have no room to spare. */
+@media (max-width: 340px) {
+  html.home .nav__links {
+    gap: 14px;
+  }
+
+  html.home .nav__links a {
+    font-size: 13px;
   }
 }
 
