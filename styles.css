@@ -740,6 +740,11 @@ html.home .display {
   font-size: clamp(3.25rem, min(8.6vw, 12.5svh), 7.25rem);
 }
 
+/* The wake phrase in the headline, in the teal the app marks it with. */
+.hero__wake {
+  color: var(--teal-ink);
+}
+
 html.home .hero__copy .lede {
   margin-top: clamp(16px, 3svh, 28px);
 }
