@@ -710,6 +710,7 @@ html.home {
 /* The words have the first screen, down to a sliver of the phone at its foot. */
 .hello__first {
   --peek: 84px;
+  --p: clamp(44px, min(5vw + 30px, 11.4svh), 108px);
   display: flex;
   flex-direction: column;
   min-height: calc(100svh - var(--peek));
@@ -790,7 +791,6 @@ html.home {
 }
 
 .pitch--mid {
-  --p: clamp(44px, min(5vw + 30px, 11.4svh), 108px);
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -1087,6 +1087,14 @@ html:not(.js) .peek {
   margin-top: clamp(28px, 4.5svh, 44px);
 }
 
+/* On black, the two big lines are plain white. */
+@media (prefers-color-scheme: dark) {
+  .words-first .hello__title,
+  .words-first .pitch__line {
+    color: #fff;
+  }
+}
+
 /* The desk scene (desk.js). In the hero it lies behind the words, to their left; where there's no
    left to speak of, it runs the width of the page after the next section. */
 .desk--hero {
@@ -1114,7 +1122,9 @@ html:not(.js) .peek {
 
   .hello__first {
     /* a millimetre on the desk: as large as fits between the greeting and the phone */
-    --mm: max(0.8px, min(0.11vw, calc((100svh - 166px - 2.09 * var(--h)) / 390)));
+    /* The words are 5.45 of their --p across, the desk 512mm. The desk is a fifth wider, so that
+       what's on it mirrors the words about the middle of the page, where the phone is. */
+    --mm: max(0.6px, min(calc(0.01277 * var(--p)), calc((90vw - 5.45 * var(--p)) / 512), calc((100svh - 140px - 2.09 * var(--h)) / 500)));
     position: relative;
   }
 
@@ -1127,16 +1137,20 @@ html:not(.js) .peek {
   .desk--hero {
     display: block;
     position: absolute;
-    bottom: calc(-24 * var(--mm));
-    left: calc(50% - 566 * var(--mm));
+    top: calc(50% + 31px + 1.045 * var(--h)); /* midway between the greeting and the phone, as the words are */
+    left: calc(50% - 286 * var(--mm) - 2.725 * var(--p));
     width: calc(560 * var(--mm));
     --desk-fade: 0.66;
     --phone-fade: 0.94;
+    transform: translateY(-50%);
     pointer-events: none;
   }
 
   .hello__first > .pitch--mid {
-    padding-left: calc(var(--gutter) + 292 * var(--mm));
+    --wide: max(6 * var(--p), 400px);
+    width: var(--wide);
+    margin-left: calc(50% + 256 * var(--mm) - var(--wide) / 2);
+    padding-inline: 0;
   }
 }
 

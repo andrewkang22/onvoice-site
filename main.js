@@ -40,7 +40,9 @@ if (hello) {
   const paint = () => {
     queued = false;
     const y = window.scrollY;
-    title.style.setProperty('--gone', clamp(y / (title.offsetHeight * 0.45)).toFixed(3));
+    // Version B's keeps its full colour until it's on its way out.
+    const keep = hello.querySelector('.hello__first') ? 0.4 : 0;
+    title.style.setProperty('--gone', clamp((y / title.offsetHeight - keep) / 0.45).toFixed(3));
     hello.classList.toggle('is-scrolled', y > 8);
     if (!veil) return;
     const box = phone.getBoundingClientRect();
