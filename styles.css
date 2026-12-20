@@ -672,6 +672,91 @@ html.home {
   line-height: calc(var(--h) * 46 / 34);
 }
 
+/* The catchphrase and the way in: a plain line, the italic one under it, one button. */
+.pitch__line {
+  font-size: var(--p);
+  line-height: 1.1;
+  letter-spacing: -0.026em;
+}
+
+.pitch__line > span,
+.pitch__line em {
+  display: block;
+}
+
+.pitch__line em {
+  font-family: var(--serif-italic);
+  font-size: 1.176em;
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+}
+
+.pitch__get {
+  gap: 9px;
+  margin-top: 28px;
+  padding: 0 26px 0 22px;
+}
+
+.pitch__get .ico {
+  width: 20px;
+  height: 20px;
+  margin-top: -3px;
+}
+
+.pitch .fine {
+  margin-top: 16px;
+}
+
+/* Version B: the words have the first screen to themselves, and the phone comes after. */
+.hello__first {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.hello__first > .wrap {
+  flex: none;
+}
+
+.pitch--mid {
+  --p: clamp(44px, calc(5vw + 30px), 108px);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px var(--gutter) 72px;
+  text-align: center;
+}
+
+.pitch--mid .pitch__get {
+  margin-top: 40px;
+}
+
+/* Version A: the words bottom-left, the whole phone on the right. Stacked under 981px. */
+.pitch--side {
+  --p: clamp(40px, 3.7vw, 58px);
+  margin-top: clamp(32px, 6svh, 56px);
+}
+
+@media (min-width: 981px) {
+  .hello--side {
+    position: relative;
+    height: max(100svh, 580px);
+  }
+
+  .hello--side + .veil {
+    display: none;
+  }
+
+  .pitch--side {
+    position: absolute;
+    inset: auto 0 clamp(32px, 6.5svh, 64px);
+    margin-top: 0;
+  }
+}
+
+
 /* Sized to fit whole under the pill, so it starts cut off below the greeting and can still be
    scrolled completely into view. */
 .hello__phone {
@@ -692,6 +777,20 @@ html.home {
 /* Too narrow for arrows beside the phone, so they drop in from above it. */
 .hello__phone.is-over {
   margin-top: 176px;
+}
+
+@media (min-width: 981px) {
+  .hello--side .hello__phone {
+    position: absolute;
+    inset: 124px 0 auto;
+    justify-items: end;
+    margin: 0;
+    padding-right: calc(clamp(190px, 16.5vw, 260px) + max(0px, (100vw - 1440px) / 2));
+  }
+
+  .hello--side .hello__phone .iph {
+    --w: clamp(200px, calc((100svh - 168px) * 0.4744), 440px);
+  }
 }
 
 .drift {
@@ -734,7 +833,6 @@ html.home {
 }
 
 .is-over .drift p {
-  max-width: 150px;
   font-size: 19px;
 }
 

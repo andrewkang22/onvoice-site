@@ -1,3 +1,8 @@
+// Where "Get started on iPhone" goes: the App Store or TestFlight link. There isn't one yet, so
+// while this is empty the buttons keep their placeholder link, which goes nowhere.
+const GET_IPHONE = '';
+if (GET_IPHONE) document.querySelectorAll('[data-get-iphone]').forEach((a) => (a.href = GET_IPHONE));
+
 // Where "Join the pilot" goes: a signup form, a TestFlight link, or a mailto: address.
 // While it's empty, the buttons scroll to the pilot section, which says invites go out by hand.
 const PILOT_URL = '';
@@ -35,9 +40,12 @@ if (hello) {
   const paint = () => {
     queued = false;
     const y = window.scrollY;
-    const hidden = phone.getBoundingClientRect().bottom + y + 24 - window.innerHeight;
+    const box = phone.getBoundingClientRect();
+    const from = Math.max(0, box.top + y - window.innerHeight); // where the phone first shows
+    const hidden = box.bottom + y + 24 - window.innerHeight;
     title.style.setProperty('--gone', clamp(y / (title.offsetHeight * 0.45)).toFixed(3));
-    const left = hidden > 0 ? clamp(1 - y / hidden) : 0;
+    const showing = clamp((window.innerHeight - box.top) / (window.innerHeight * 0.3));
+    const left = hidden > from ? showing * clamp(1 - (y - from) / (hidden - from)) : 0;
     veil.style.setProperty('--veil', left.toFixed(3));
     veil.hidden = left === 0;
   };
@@ -104,8 +112,13 @@ if (drift) {
     box.right = p.right - d.left;
     box.pw = p.width;
     box.h = p.height;
-    box.over = box.left < 200;
-    box.edge = Math.max(box.w < 720 ? 20 : 40, (box.w - 1160) / 2);
+    // With the phone off to the right, there's less room on that side and text under the other.
+    const aside = hello.classList.contains('hello--side') && box.left > box.w - box.right + 60;
+    const gap = box.w - box.right;
+    box.over = Math.min(box.left, gap) < (aside ? 150 : 200);
+    const edge = Math.max(box.w < 720 ? 20 : 40, (box.w - 1160) / 2);
+    box.edge = aside ? { '-1': Math.max(40, box.left - 360), 1: Math.max(24, gap - 230) } : { '-1': edge, 1: edge };
+    arrows.forEach((a, i) => { a.down = aside ? [0.12, 0.06, Math.max(0.4, 0.12 + 200 / box.h), 0.46][i] : a.y; });
     drift.parentElement.classList.toggle('is-over', box.over);
     arrows.forEach(place);
   };
@@ -116,13 +129,15 @@ if (drift) {
     a.words.hidden = a.off;
     if (a.off) { a.path.setAttribute('d', ''); return; }
     a.words.textContent = (a.side < 0 ? ROOM : YOU)[a.said % 4];
-    const room = box.over ? box.w / 2 - box.edge - 12 : box.left - box.edge;
-    if (!box.over) a.words.style.maxWidth = `${Math.min(200, room * 0.72)}px`;
+    const edge = box.edge[a.side];
+    const room = box.over ? box.w / 2 - edge - 12 : (a.side < 0 ? box.left : box.w - box.right) - edge;
+    a.room = room;
+    a.words.style.maxWidth = `${box.over ? Math.min(150, room) : Math.min(200, room * 0.72)}px`;
     const w = a.words.offsetWidth;
     const h = a.words.offsetHeight;
-    const out = box.edge + (box.over ? 0 : room * a.inset * 0.6);
+    const out = edge + (box.over ? 0 : room * a.inset * 0.6);
     const x = a.side < 0 ? out : box.w - out - w;
-    const y = box.over ? -148 + (a.side > 0 ? 8 : 0) : box.h * a.y;
+    const y = box.over ? -148 + (a.side > 0 ? 8 : 0) : box.h * a.down;
     a.words.style.transform = `translate(${x}px, ${y}px)`;
     if (box.over) {
       a.from = [x + w * (a.side < 0 ? 0.28 : 0.72), y + h + 8];
@@ -135,7 +150,7 @@ if (drift) {
 
   // A new flight: a wider or tighter loop, over or under, now and then two.
   function vary(a) {
-    const twice = !box.over && box.left > 320 && Math.random() < 0.34;
+    const twice = !box.over && a.room > 280 && Math.random() < 0.34;
     a.loop = { turns: twice ? 2 : 1, size: twice ? between(0.66, 0.8) : between(0.88, 1.18), mid: between(0.42, 0.56), over: box.h < 720 || Math.random() < 0.72 ? 1 : -1, sag: between(0.6, 1.25) };
   }
 
