@@ -1,6 +1,6 @@
 // Where "Get started on iPhone" goes: the App Store or TestFlight link. There isn't one yet, so
 // while this is empty the buttons keep their placeholder link, which goes nowhere.
-const GET_IPHONE = '';
+const GET_IPHONE = '/pilot';
 if (GET_IPHONE) document.querySelectorAll('[data-get-iphone]').forEach((a) => (a.href = GET_IPHONE));
 
 // Where "Join the pilot" goes: a signup form, a TestFlight link, or a mailto: address.
