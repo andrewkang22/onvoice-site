@@ -1124,7 +1124,7 @@ html:not(.js) .peek {
     /* a millimetre on the desk: as large as fits between the greeting and the phone */
     /* The words are 5.45 of their --p across, the desk 512mm. The desk is a fifth wider, so that
        what's on it mirrors the words about the middle of the page, where the phone is. */
-    --mm: max(0.6px, min(calc(0.01277 * var(--p)), calc((90vw - 5.45 * var(--p)) / 512), calc((100svh - 140px - 2.09 * var(--h)) / 500)));
+    --mm: max(0.6px, min(calc(0.01277 * var(--p)), calc((90vw - 5.45 * var(--p)) / 512), calc((100svh - 140px - 2.09 * var(--h)) / 490)));
     position: relative;
   }
 
@@ -1138,9 +1138,9 @@ html:not(.js) .peek {
     display: block;
     position: absolute;
     top: calc(50% + 31px + 1.045 * var(--h)); /* midway between the greeting and the phone, as the words are */
-    left: calc(50% - 286 * var(--mm) - 2.725 * var(--p));
-    width: calc(560 * var(--mm));
-    --desk-fade: 0.66;
+    left: calc(50% - 317 * var(--mm) - 2.725 * var(--p));
+    width: calc(600 * var(--mm)); /* past the column on both sides, where it fades out */
+    --desk-fade: 0.6;
     --phone-fade: 0.94;
     transform: translateY(-50%);
     pointer-events: none;

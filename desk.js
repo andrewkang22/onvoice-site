@@ -6,9 +6,9 @@
    It stands alone: this one file, no libraries, no images, its styles kept to itself.
      <script src="desk.js" defer></script>
      <onvoice-desk></onvoice-desk>
-   Optional: theme="light" or "dark" (otherwise it follows the system); whole, to keep all of the
-   desk in view however narrow it's shown (otherwise it comes in closer, on the phone); and
-   lines='["First thing said.", "Then this."]' for other words.
+   Optional: theme="light" or "dark" (otherwise it follows the system); melt, to come in close on
+   the phone and let all four edges fade into the page; and lines='["First thing said.", "Then
+   this."]' for other words.
    It fills the width it's given, and only runs while it's on screen. */
 (() => {
   const LINES = [
@@ -36,13 +36,13 @@
   };
 
   // ---------- Shapes ----------
-  // Everything is at one scale, from the sizes Apple publishes in millimetres.
-  const SCALE = 0.88;
-  const real = (w, d, h) => ({ w: w * SCALE, d: d * SCALE, h: h * SCALE });
-  const LAPTOP = real(312.6, 221.2, 15.5); // 14-inch MacBook Pro, closed
-  const KEYS = real(278.9, 114.9, 10.9); // Magic Keyboard
-  const MOUSE = real(57.1, 113.5, 21.6); // Magic Mouse
-  const PHONE = { ...real(71.9, 150, 8.75), x: 107, y: 92, turn: 5, r: 10.6, edge: 2.5 }; // iPhone 18 Pro
+  // Each has its real shape (sizes in millimetres) but not one scale: the phone is the point, so
+  // it's drawn large, and what's around it small.
+  const size = (scale, w, d, h) => ({ w: w * scale, d: d * scale, h: h * scale });
+  const LAPTOP = size(0.71, 312.6, 221.2, 15.5); // 14-inch MacBook Pro, closed
+  const KEYS = size(0.58, 278.9, 114.9, 10.9); // Magic Keyboard
+  const MOUSE = size(0.7, 57.1, 113.5, 21.6); // Magic Mouse
+  const PHONE = { ...size(1.14, 71.9, 150, 8.75), x: 100, y: 58, turn: 5, r: 13.7, edge: 3.2 }; // iPhone 18 Pro
   const round = (w, d, r) => {
     const pts = [];
     [[1, -1, -90], [1, 1, 0], [-1, 1, 90], [-1, -1, 180]].forEach(([sx, sy, from]) => {
@@ -83,15 +83,16 @@
   const slab = (at, shape, lo, hi, side, top) => path(hull([...at(shape, lo), ...at(shape, hi)]), side) + path(flat(at(shape, hi)), top, rim);
   const shade = (at, shape, dx, dy, blur, o) => path(flat(at(shift(shape, dx, dy))), 'shade', `filter="url(#b${blur})" opacity="${o}"`);
 
-  const TABLE = { y: -4, w: 452, d: 364, r: 26 };
+  const TABLE = { y: -5, w: 452, d: 346, r: 26 };
   const desk = put(0, TABLE.y);
   const TOP = round(TABLE.w, TABLE.d, TABLE.r);
 
   const table = () => {
-    let s = path(flat(desk(shift(round(430, 300, 40), 0, 40), -90)), 'shade', 'filter="url(#b20)" opacity=".3"');
-    [[-196, 130], [196, 130], [-196, -140], [196, -140]].forEach(([x, y]) => {
+    // long legs that fade out on the way down, so where they end is never seen
+    let s = '';
+    [[-168, -140], [168, -140], [-168, 132], [168, 132]].forEach(([x, y]) => {
       const at = put(x, y);
-      s += path(hull([...at(round(17, 17, 8), -8), ...at(round(12, 12, 5), -96)]), '#leg');
+      s += path(hull([...at(round(24, 24, 9), -8), ...at(round(15, 15, 6), -175)]), '#leg');
     });
     return s + slab(desk, TOP, -11, 0, '#side', '#top') + path(flat(desk(TOP)), '#sheen');
   };
@@ -110,41 +111,41 @@
 
   // After a 14-inch MacBook Pro: an edge to edge display (off), a dark keyboard, a big trackpad.
   const laptop = () => {
-    const [cx, cy, W, D, H, L] = [-42, -82, LAPTOP.w, LAPTOP.d, 9.6, 190];
+    const [cx, cy, W, D, H, L] = [-62, -94, LAPTOP.w, LAPTOP.d, 7.8, 153];
     const at = put(cx, cy);
-    const base = round(W, D, 12);
+    const base = round(W, D, 10);
     const back = cy - D / 2 + 3;
     const lean = rad(14);
     const lid = (pts, off = 0) => pts.map(([x, v]) => [cx + x, back - v * Math.sin(lean) - off * Math.cos(lean), H + v * Math.cos(lean) - off * Math.sin(lean)]);
     const on = (w, h, r, v, fill) => path(flat(lid(shift(round(w, h, r), 0, v))), fill);
     const top = (w, d, r, y) => at(shift(round(w, d, r), 0, y), H);
     let s = shade(at, base, 5, 9, 6, 0.5) + shade(at, base, 1, 3, 2, 0.35);
-    const face = shift(round(W, L, 10), 0, L / 2);
+    const face = shift(round(W, L, 8.4), 0, L / 2);
     s += path(hull([...lid(face), ...lid(face, 4)]), '#side') + path(flat(lid(face)), '#lid', rim);
-    s += on(W - 3.6, L - 6, 8.4, L / 2 + 1.4, 'bez') + on(W - 10, L - 14.5, 5.6, L / 2 + 2.3, 'd1'); // a blank display: the phone has the only live one
+    s += on(W - 3, L - 5, 7, L / 2 + 1.2, 'bez') + on(W - 8.4, L - 12, 4.6, L / 2 + 1.9, 'd1'); // a blank display: the phone has the only live one
     // the base, with the scoop you open it by
-    s += slab(at, base, 0.8, H, '#side', '#base') + path(flat(top(W - 16, 4, 2, -D / 2 + 3)), 'bez', 'opacity=".7"');
-    s += path(flat(top(40, 3, 1.5, D / 2 - 1.5)), 'well') + path(flat(top(240, 94, 4, -40)), 'keywell');
-    s += path(keys(237.6, 91.6, 2).map((k) => flat(at(shift(k, 0, -40), H))).join(''), 'key');
+    s += slab(at, base, 0.8, H, '#side', '#base') + path(flat(top(W - 13, 3.4, 1.7, -D / 2 + 2.5)), 'bez', 'opacity=".7"');
+    s += path(flat(top(34, 2.6, 1.3, D / 2 - 1.3)), 'well') + path(flat(top(194, 76, 3.4, -32.5)), 'keywell');
+    s += path(keys(192, 74, 1.7).map((k) => flat(at(shift(k, 0, -32.5), H))).join(''), 'key');
     const holes = [];
-    [-1, 1].forEach((side) => { for (let c = 0; c < 4; c += 1) for (let r = 0; r < 32; r += 1) holes.push(flat(at(shift(round(1.2, 1.2, 0.58), side * (124.6 + c * 2.7), -85.5 + r * 2.93), H))); });
-    return s + path(holes.join(''), 'well') + path(flat(top(114, 70, 5, 49)), 'pad', rim);
+    [-1, 1].forEach((side) => { for (let c = 0; c < 4; c += 1) for (let r = 0; r < 32; r += 1) holes.push(flat(at(shift(round(1, 1, 0.48), side * (100.6 + c * 2.2), -69 + r * 2.36), H))); });
+    return s + path(holes.join(''), 'well') + path(flat(top(92, 56, 4.4, 39.6)), 'pad', rim);
   };
 
   // After a Magic Keyboard: a thin wedge of metal, higher at the back, its white keys out to the edge.
   const keyboard = () => {
-    const at = put(-69, 88, -1.5);
-    const body = round(KEYS.w, KEYS.d, 9);
-    const rise = (pts, lift) => at(pts).map(([x, y], i) => [x, y, 6.6 - pts[i][1] * 0.059 + lift]);
+    const at = put(-64, 62, -2);
+    const body = round(KEYS.w, KEYS.d, 6.4);
+    const rise = (pts, lift) => at(pts).map(([x, y], i) => [x, y, 4.4 - pts[i][1] * 0.059 + lift]);
     let s = shade(at, body, 4, 7, 4, 0.5) + shade(at, body, 1, 2.5, 2, 0.35);
     s += path(hull([...at(body, 0.6), ...rise(body, 0)]), '#side') + path(flat(rise(body, 0)), '#alu', rim);
-    keys(KEYS.w - 6, KEYS.d - 6, 2.5).forEach((k) => { s += path(hull([...rise(k, 0), ...rise(k, 0.9)]), 'capside') + path(flat(rise(k, 0.9)), '#cap', 'class="rim thin"'); });
+    keys(KEYS.w - 4.4, KEYS.d - 4.4, 1.7).forEach((k) => { s += path(hull([...rise(k, 0), ...rise(k, 0.9)]), 'capside') + path(flat(rise(k, 0.9)), '#cap', 'class="rim thin"'); });
     return s;
   };
 
   // After a Magic Mouse: long and low, one unbroken white shell arching over a metal foot.
   const mouse = () => {
-    const at = put(186, 88, 6);
+    const at = put(184, 66, 7);
     const [a, b] = [MOUSE.w / 2, MOUSE.d / 2];
     const rimline = Array.from({ length: 72 }, (_, i) => {
       const [c, s] = [Math.cos((i * Math.PI) / 36), Math.sin((i * Math.PI) / 36)];
@@ -152,7 +153,7 @@
     });
     const lift = ([x, y], k) => {
       const arch = Math.max(0, 1 - (y / b) ** 2);
-      return 2.4 + 5 * arch + ((MOUSE.h - 2.4) * arch ** 0.6 - 5 * arch) * (1 - k * k);
+      return 2 + 4 * arch + ((MOUSE.h - 2) * arch ** 0.6 - 4 * arch) * (1 - k * k);
     };
     const shell = [];
     for (let k = 0; k <= 10; k += 1) rimline.forEach((p) => { const q = [p[0] * (k / 10), p[1]]; shell.push(...at([q], lift(q, k / 10))); });
@@ -160,7 +161,7 @@
     const crown = (w, d, y) => { const pts = shift(round(w, d, w / 2.02), 0, y); return at(pts).map(([x, z], i) => [x, z, lift(pts[i], 0)]); };
     return shade(at, rimline, 5, 8, 4, 0.5) + shade(at, rimline, 1, 3, 2, 0.4)
       + path(hull([...at(foot, 0.4), ...shell]), '#foot') + path(hull(shell), '#mouse', rim)
-      + path(flat(crown(21, 70, -10)), 'glow', 'filter="url(#b4)" opacity=".8"');
+      + path(flat(crown(16, 54, -8)), 'glow', 'filter="url(#b4)" opacity=".8"');
   };
 
   const phone = () => {
@@ -174,28 +175,29 @@
   const grad = (id, x2, y2, ...stops) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="var(--${c})" stop-opacity="${a}"/>`).join('')}</linearGradient>`;
   const DEFS = `<defs>${[2, 4, 6, 20].map((n) => `<filter id="b${n}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${n}"/></filter>`).join('')}
     ${grad('top', 0.25, 1, [0, 't1'], [1, 't2'])}${grad('sheen', 1, 0.5, [0, 'glow', 0.75], [0.5, 'glow', 0], [1, 'glow', 0])}${grad('side', 0, 1, [0, 's1'], [1, 's2'])}
-    ${grad('leg', 0, 1, [0, 's2'], [0.25, 's1', 0.9], [1, 's1', 0])}${grad('lid', 0, 1, [0, 'm1'], [1, 'm2'])}${grad('base', 0.3, 1, [0, 'm2'], [1, 'm1'])}
+    ${grad('leg', 0, 1, [0, 'leg'], [0.3, 'leg', 0.8], [0.85, 'leg', 0])}${grad('lid', 0, 1, [0, 'm1'], [1, 'm2'])}${grad('base', 0.3, 1, [0, 'm2'], [1, 'm1'])}
     ${grad('cap', 0, 1, [0, 'capc'], [1, 'glow'])}${grad('alu', 0.2, 1, [0, 'd1'], [1, 'm2'])}${grad('foot', 1, 0, [0, 's2'], [0.5, 's1'], [1, 's2'])}${grad('mouse', 0.5, 1, [0, 'glow'], [0.6, 'm1'], [1, 'm2'])}${grad('frame', 1, 0, [0, 'f1'], [0.5, 'f2'], [1, 'f1'])}${grad('bezel', 1, 1, [0, 'f3'], [0.5, 'f1'], [1, 'f3'])}</defs>`;
-  const BOX = [-310, -310, 620, 545];
+  const BOX = [-310, -310, 620, 580];
+  const [LOOKX, LOOKY] = see([PHONE.x, PHONE.y, PHONE.h]).map((n) => n.toFixed(1)); // where the phone is in view
   const svg = (name, inner) => `<svg class="${name}" viewBox="${BOX.join(' ')}" aria-hidden="true">${DEFS}${inner}</svg>`;
 
   // ---------- Styles. "u" is a unit on the desk, "p" a point on the phone's screen. ----------
   const DARK = `
     --t1: #2c3233; --t2: #222829; --s1: #1b2021; --s2: #14191a; --m1: #3c4445; --m2: #323939; --d1: #262c2d; --d2: #1d2223;
     --well: #252b2c; --capside: #23292a; --capc: #3a4243; --pad: #384041;
-    --glow: #566162; --shade: #000; --rim: rgba(255, 255, 255, .13); --f1: #020303; --f2: #1c2123; --f3: #596467; --bez: #141819; --keywell: #171b1c; --key: #262c2d;
+    --glow: #566162; --leg: #333c3d; --shade: #000; --rim: rgba(255, 255, 255, .13); --f1: #020303; --f2: #1c2123; --f3: #596467; --bez: #141819; --keywell: #171b1c; --key: #262c2d;
     --screenbg: #0f1415; --text: #eef2f2; --text2: #94a1a2; --teal: #3ccfe4; --card: #1a2021; --edge: rgba(255, 255, 255, .1); --fill: #2a3132; --btn: #eef2f2; --onbtn: #0f1617;`;
   const CSS = `
   :host { display: block; container-type: inline-size;
     --t1: #f4f6f6; --t2: #e2e7e7; --s1: #d8dede; --s2: #c4cccd; --m1: #f1f3f3; --m2: #dde2e3; --d1: #cfd6d7; --d2: #bfc8c9;
     --well: #cdd4d5; --capside: #c3cbcc; --capc: #f1f4f4; --pad: #e4e9e9;
-    --glow: #fff; --shade: #5f7072; --rim: rgba(255, 255, 255, .85); --f1: #08090a; --f2: #2a2f31; --f3: #3b4244; --bez: #939ea0; --keywell: #a9b3b5; --key: #bcc5c7; --black: #060809;
+    --glow: #fff; --leg: #a9b4b6; --shade: #5f7072; --rim: rgba(255, 255, 255, .85); --f1: #08090a; --f2: #2a2f31; --f3: #3b4244; --bez: #939ea0; --keywell: #a9b3b5; --key: #bcc5c7; --black: #060809;
     --screenbg: #fff; --text: #0f1617; --text2: #69777a; --teal: #00788a; --card: #fff; --edge: rgba(15, 40, 44, .11); --fill: #dfe6e7; --btn: #141b1c; --onbtn: #fff; }
   @media (prefers-color-scheme: dark) { :host(:not([theme="light"])) { ${DARK} } }
   :host([theme="dark"]) { ${DARK} }
-  .room { --wide: 548; --at: 20; --u: min(calc(100cqw / var(--wide)), max(calc(96svh / 500), 1.75px)); position: relative; height: 500u; overflow: hidden;
+  .room { --wide: 548; --at: 20; --u: min(calc(100cqw / var(--wide)), max(calc(96svh / 446), 1.75px)); position: relative; height: 446u; overflow: hidden;
     -webkit-mask: linear-gradient(#000 calc(100% - 40u), transparent); mask: linear-gradient(#000 calc(100% - 40u), transparent); }
-  .desk { position: absolute; left: calc(50% - var(--at) * var(--u)); top: 305u; width: 0; height: 0; }
+  .desk { position: absolute; left: calc(50% - var(--at) * var(--u)); top: 256u; width: 0; height: 0; }
   svg { position: absolute; left: ${BOX[0]}u; top: ${BOX[1]}u; width: ${BOX[2]}u; height: ${BOX[3]}u; }
   /* --desk-fade and --phone-fade, set on the element, let the page behind show through */
   .grays, .phone { position: absolute; left: 0; top: 0; }
@@ -213,7 +215,7 @@
   .isle::after { content: ""; position: absolute; right: 13p; top: 13p; width: 9p; height: 9p; border-radius: 50%; background: #ff9f0a; }
   .said { position: absolute; inset: 66p 0 222p; overflow: hidden; -webkit-mask: linear-gradient(transparent, #000 70p); mask: linear-gradient(transparent, #000 70p); }
   .said div { position: absolute; inset: 56p 22p auto; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
-  .said p { margin: 0 0 18p; font-size: 38p; line-height: 45p; font-weight: 600; letter-spacing: -.02em; color: var(--text2); transition: color .6s, opacity .5s; }
+  .said p { margin: 0 0 18p; font-size: 34p; line-height: 41p; font-weight: 600; letter-spacing: -.02em; color: var(--text2); transition: color .6s, opacity .5s; }
   .said p:last-child { color: var(--text); }
   .said span { opacity: 0; color: var(--teal); transition: opacity .28s, color .7s; }
   .said .is-in { opacity: 1; }
@@ -231,9 +233,14 @@
   .home { position: absolute; left: 50%; bottom: 10p; width: 138p; height: 5p; margin-left: -69p; border-radius: 3p; background: var(--text); }
 
   /* Narrow: come in closer, on the phone. */
-  @container (max-width: 560px) { .room { --wide: 270; --at: 92; } }
-  /* whole: always all of the desk, as large as the width allows */
-  :host([whole]) .room { --at: 16; --u: calc(100cqw / 560); }
+  @container (max-width: 560px) { .room { --wide: 290; --at: 84; } }
+  /* melt: in close, the phone a little right of the middle, and everything gone by the edges */
+  :host([melt]) .room { --u: calc(100cqw / 455); height: 380u;
+    --ease: transparent 1%, rgba(0, 0, 0, .12) 7%, rgba(0, 0, 0, .5) 15%, rgba(0, 0, 0, .88) 23%, #000 30%;
+    -webkit-mask: linear-gradient(90deg, var(--ease), #000 80%, rgba(0, 0, 0, .86) 85%, rgba(0, 0, 0, .5) 90%, rgba(0, 0, 0, .12) 95%, transparent 99%), linear-gradient(var(--ease), #000 79%, rgba(0, 0, 0, .86) 83%, rgba(0, 0, 0, .5) 88.5%, rgba(0, 0, 0, .12) 94%, transparent 99%); -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, var(--ease), #000 80%, rgba(0, 0, 0, .86) 85%, rgba(0, 0, 0, .5) 90%, rgba(0, 0, 0, .12) 95%, transparent 99%), linear-gradient(var(--ease), #000 79%, rgba(0, 0, 0, .86) 83%, rgba(0, 0, 0, .5) 88.5%, rgba(0, 0, 0, .12) 94%, transparent 99%); mask-composite: intersect; }
+  :host([melt]) .desk { left: calc(63% - ${LOOKX} * var(--u)); top: calc(60% - ${LOOKY} * var(--u)); }
+  @container (max-width: 480px) { :host([melt]) .room { --u: calc(100cqw / 310); height: 330u; } :host([melt]) .desk { left: calc(57% - ${LOOKX} * var(--u)); } }
   :host(:not([running])) * { animation-play-state: paused !important; }
   @media (prefers-reduced-motion: reduce) { .wave i { animation: none !important; transform: scaleY(var(--s)); } }
   `.replace(/(-?[\d.]+)([up])(?=[\s;,)])/g, 'calc($1 * var(--$2))');
