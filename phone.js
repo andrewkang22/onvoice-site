@@ -620,9 +620,23 @@
     }
     // The first frame is drawn right away, so a phone is never empty as it scrolls in.
     begin();
+    // data-on-scroll: holds its first frame until the page has actually been scrolled.
+    let ready = !host.hasAttribute('data-on-scroll');
+    let seen = false;
+    if (!ready) {
+      const go = () => {
+        if (window.scrollY <= 8) return;
+        ready = true;
+        window.removeEventListener('scroll', go);
+        p.wake(seen);
+      };
+      window.addEventListener('scroll', go, { passive: true });
+      go();
+    }
     new IntersectionObserver((entries) => {
       const e = entries[entries.length - 1];
-      p.wake(e.isIntersecting && e.intersectionRatio >= Math.min(0.35, (innerHeight * 0.4) / e.boundingClientRect.height));
+      seen = (e.isIntersecting && e.intersectionRatio >= Math.min(0.35, (innerHeight * 0.4) / e.boundingClientRect.height));
+      p.wake(ready && seen);
     }, { threshold: [0, 0.1, 0.2, 0.3, 0.35, 0.5] }).observe(host);
     return p;
   }

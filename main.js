@@ -51,6 +51,7 @@ if (hello) {
     const left = hidden > from ? showing * clamp(1 - (y - from) / (hidden - from)) : 0;
     veil.style.setProperty('--veil', left.toFixed(3));
     veil.hidden = left === 0;
+    hello.classList.toggle('is-scrolled', y > 8);
   };
   const queue = () => {
     if (queued) return;
@@ -216,11 +217,28 @@ if (drift) {
 
   measure();
   arrows.forEach(vary);
+  // With the words first, nothing moves until the page is scrolled. Then the arrows start from
+  // nothing, one after the other.
+  const held = !!hello.querySelector('.hello__first');
+  const whenScrolled = (start) => {
+    if (!held) { start(); return; }
+    const go = () => {
+      if (window.scrollY <= 8) return;
+      window.removeEventListener('scroll', go);
+      hello.classList.add('is-going');
+      start();
+    };
+    window.addEventListener('scroll', go, { passive: true });
+    go();
+  };
+  if (held) arrows.forEach((a, i) => { a.t = [0, -0.5, -1.6, -2.9][i]; });
   if (reduceMotion) {
     const pose = () => { measure(); arrows.forEach((a) => { a.t = 3.4; a.words.classList.add('is-on'); draw(a); }); };
-    pose();
-    window.addEventListener('resize', pose);
-    if (document.fonts) document.fonts.ready.then(pose);
+    whenScrolled(() => {
+      pose();
+      window.addEventListener('resize', pose);
+      if (document.fonts) document.fonts.ready.then(pose);
+    });
   } else {
     let last = 0;
     let frame = 0;
@@ -240,12 +258,12 @@ if (drift) {
       });
       frame = requestAnimationFrame(step);
     };
-    new IntersectionObserver(([e]) => {
+    whenScrolled(() => new IntersectionObserver(([e]) => {
       cancelAnimationFrame(frame);
       if (!e.isIntersecting) return;
       last = performance.now();
       frame = requestAnimationFrame(step);
-    }).observe(drift);
+    }).observe(drift));
     window.addEventListener('resize', measure);
     if (document.fonts) document.fonts.ready.then(measure);
   }
