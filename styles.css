@@ -672,6 +672,25 @@ html.home {
   line-height: calc(var(--h) * 46 / 34);
 }
 
+/* The greeting's letters sit as far from the left edge as from the top, at every size, and the
+   pill keeps the same margin on the right. 0.38 takes off the room above the capitals and the
+   sliver of space beside the A. */
+@media (min-width: 981px) {
+  .nav--pill .wrap,
+  .hello > .wrap {
+    --h: clamp(30px, 4.55vw, 66px);
+    width: auto;
+    margin-inline: calc(66px - 0.38 * var(--h));
+  }
+}
+
+@media (min-width: 981px) and (max-width: 1023px) {
+  .nav__pill,
+  .nav--pill .nav__links {
+    gap: 22px;
+  }
+}
+
 /* Sized to fit whole under the pill, so it starts cut off below the greeting and can still be
    scrolled completely into view. */
 .hello__phone {
