@@ -22,6 +22,51 @@ const onScroll = () => nav.classList.toggle('is-stuck', window.scrollY > 8);
 onScroll();
 window.addEventListener('scroll', onScroll, { passive: true });
 
+// ---------- Home: the greeting leaves, the phone clears ----------
+// --gone goes 0 to 1 as the greeting scrolls off. --veil goes 1 to 0 as the foot of the phone
+// comes up into view, and takes the blur with it.
+const hello = document.getElementById('hello');
+if (hello) {
+  const title = document.getElementById('helloTitle');
+  const phone = document.getElementById('helloPhone');
+  const veil = document.getElementById('veil');
+  const clamp = (n) => Math.min(Math.max(n, 0), 1);
+  let queued = false;
+  const paint = () => {
+    queued = false;
+    const y = window.scrollY;
+    const hidden = phone.getBoundingClientRect().bottom + y + 24 - window.innerHeight;
+    title.style.setProperty('--gone', clamp(y / (title.offsetHeight * 0.45)).toFixed(3));
+    const left = hidden > 0 ? clamp(1 - y / hidden) : 0;
+    veil.style.setProperty('--veil', left.toFixed(3));
+    veil.hidden = left === 0;
+  };
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(paint);
+  };
+  paint();
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  if (document.fonts) document.fonts.ready.then(queue);
+
+  // The row of screens: the two round buttons move it by one phone.
+  const rail = document.getElementById('rail');
+  const go = [...document.querySelectorAll('[data-go]')];
+  const ends = () => {
+    go[0].disabled = rail.scrollLeft < 8;
+    go[1].disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 8;
+  };
+  go.forEach((b) => b.addEventListener('click', () => {
+    const step = rail.children[1].offsetLeft - rail.children[0].offsetLeft;
+    rail.scrollBy({ left: step * Number(b.dataset.go), behavior: reduceMotion ? 'auto' : 'smooth' });
+  }));
+  rail.addEventListener('scroll', ends, { passive: true });
+  window.addEventListener('resize', ends);
+  ends();
+}
+
 // ---------- Sections ease in once ----------
 const reveals = document.querySelectorAll('.reveal');
 if (reduceMotion || !('IntersectionObserver' in window)) {

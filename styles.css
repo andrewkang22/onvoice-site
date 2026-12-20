@@ -381,36 +381,6 @@ html[data-brand="mascot"] .orb svg {
   transform: translate(1px, -1px);
 }
 
-/* ---------- Hero ---------- */
-
-.hero {
-  padding: clamp(40px, 7vw, 96px) 0 clamp(72px, 9vw, 128px);
-}
-
-.hero__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: clamp(32px, 5vw, 80px);
-  align-items: center;
-}
-
-.hero__copy .lede {
-  max-width: 30em;
-  margin-top: 28px;
-}
-
-.hero__cta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px 26px;
-  margin-top: 36px;
-}
-
-.hero__meta {
-  margin-top: 30px;
-}
-
 .lamp {
   display: inline-flex;
   align-items: center;
@@ -610,60 +580,452 @@ html[data-brand="mascot"] .orb svg {
   transition-delay: calc(var(--d, 0) * 90ms);
 }
 
-/* ---------- Home ---------- */
+/* ---------- Home ----------
+   Laid out like the app's Home: greeting top-left, the ways out top-right on its first line. */
 
-html.home .hero {
-  padding: clamp(8px, 2svh, 24px) 0 clamp(64px, 11svh, 120px);
+html.home {
+  --side: max(var(--gutter), calc((100vw - var(--measure)) / 2));
 }
 
-/* The phone stands whole on the first screen, as tall as there's room for. */
-.hero__phone {
-  display: grid;
-  justify-items: center;
+/* The pill floats over the page and stays. Bare at the top, glass once the page moves under it. */
+.nav--pill {
+  position: fixed;
+  inset: 0 0 auto;
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  pointer-events: none;
 }
 
-.hero__phone .iph {
-  --w: clamp(270px, calc((100svh - var(--nav) - 56px) * 0.474), 380px);
+.nav--pill .nav__row {
+  justify-content: flex-end;
+  height: auto;
+  padding-top: 42px;
+  transition: transform 0.35s var(--ease);
 }
 
-/* The wake phrase in the headline, in the teal the app marks it with. */
-.hero__wake {
+.nav__pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  height: 48px;
+  margin-right: -22px;
+  padding: 0 22px;
+  pointer-events: auto;
+}
+
+.nav__pill::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--glass) 78%, transparent);
+  -webkit-backdrop-filter: saturate(1.6) blur(18px);
+  backdrop-filter: saturate(1.6) blur(18px);
+  box-shadow: inset 0 0 0 1px var(--glass-edge), 0 8px 30px rgba(15, 40, 44, 0.1);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.nav--pill.is-stuck .nav__row {
+  transform: translateY(-28px);
+}
+
+.nav--pill.is-stuck .nav__pill::before {
+  opacity: 1;
+}
+
+.nav--pill .logo {
+  font-size: 24px;
+}
+
+.nav--pill .nav__links a {
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+/* The greeting, in the app's two voices and its proportions: 34 over 40. Its first line is
+   centered on the pill, so the two read as one row. */
+.hello__title {
+  --h: clamp(44px, 6.1vw, 88px);
+  --lh: calc(var(--h) * 1.14);
+  padding-top: calc(66px - var(--lh) / 2);
+  font-size: var(--h);
+  line-height: var(--lh);
+  letter-spacing: -0.03em;
+  opacity: calc(1 - var(--gone, 0));
+}
+
+.hello__title > span,
+.hello__title em {
+  display: block;
+  white-space: nowrap;
+}
+
+.hello__title em {
+  font-size: 1.176em;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+}
+
+.hello__wake {
   color: var(--teal-ink);
 }
 
-/* What's left when you stop: three more screens, on the app's cool grey. */
-.kept {
-  padding: clamp(72px, 12svh, 136px) 0 clamp(72px, 12svh, 128px);
+/* Sized to fit whole under the pill, so it starts cut off below the greeting and can still be
+   scrolled completely into view. */
+.hello__phone {
+  display: grid;
+  justify-items: center;
+  margin-top: clamp(36px, 6.5svh, 72px);
+}
+
+.hello__phone .iph {
+  --w: clamp(280px, calc((100svh - 108px) * 0.4744), 480px);
+}
+
+.veil {
+  position: fixed;
+  z-index: 10;
+  inset: auto 0 0;
+  height: 36svh;
+  pointer-events: none;
+  opacity: var(--veil, 0);
+}
+
+.veil i {
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(var(--b));
+  backdrop-filter: blur(var(--b));
+  -webkit-mask-image: linear-gradient(180deg, transparent var(--from), #000 var(--to));
+  mask-image: linear-gradient(180deg, transparent var(--from), #000 var(--to));
+}
+
+.veil i:nth-child(1) { --b: 2px; --from: 0%; --to: 40%; }
+.veil i:nth-child(2) { --b: 7px; --from: 30%; --to: 75%; }
+
+.veil i:nth-child(3) {
+  --b: 0px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 0%, transparent) 15%, color-mix(in srgb, var(--bg) 62%, transparent) 65%, var(--bg));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* What it is, once the demo has shown it. */
+.about {
+  padding: clamp(88px, 15svh, 168px) 0 clamp(80px, 13svh, 144px);
+}
+
+.about__line {
+  max-width: 21em;
+  font-family: var(--serif);
+  font-size: clamp(1.75rem, 3.6vw, 3.125rem);
+  line-height: 1.18;
+  letter-spacing: -0.024em;
+  text-wrap: pretty;
+}
+
+.about__line em,
+.home__title em {
+  font-family: var(--serif-italic);
+  font-size: 1.12em;
+  line-height: 0.8;
+}
+
+.about__act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: clamp(28px, 4.5svh, 44px);
+}
+
+/* Sections under the greeting are titled the way the app titles "Coming up". */
+.home__title {
+  font-size: clamp(1.875rem, 2.9vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.022em;
+}
+
+.home__sub {
+  margin-top: 6px;
+  color: var(--ink-2);
+}
+
+.ico {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+/* The app's own "What it can do" list, two to a row. */
+.can {
+  padding-bottom: clamp(88px, 14svh, 152px);
+}
+
+.can__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(32px, 5vw, 72px);
+  margin-top: clamp(20px, 3svh, 32px);
+  padding: 8px clamp(20px, 3vw, 36px);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-xl);
+  background: var(--card);
+}
+
+.can__list li {
+  display: flex;
+  gap: 18px;
+  padding: 24px 0;
+}
+
+.can__list li:nth-child(n + 3) {
+  border-top: 1px solid var(--divider);
+}
+
+.can__list .ico {
+  margin-top: 3px;
+}
+
+.can__list h3 {
+  font-size: 1.3125rem;
+  line-height: 1.3;
+}
+
+.can__list p {
+  margin-top: 4px;
+  color: var(--ink-2);
+}
+
+.wake-it {
+  color: var(--teal-ink);
+}
+
+/* More screens, in a row that runs off the edge. */
+.around {
+  padding: clamp(64px, 10svh, 104px) 0 clamp(56px, 9svh, 96px);
   background: var(--wall);
 }
 
-.kept__title {
-  max-width: 12em;
-  font-size: clamp(2.25rem, 4.6vw, 4rem);
-  line-height: 1.04;
+.around__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.kept__row {
+.around__go {
+  display: flex;
+  gap: 8px;
+}
+
+.around__go button {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(28px, 5vw, 72px);
-  margin-top: clamp(40px, 7svh, 72px);
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  cursor: pointer;
+  transition: color 0.2s;
 }
 
-.kept__row .iph {
-  --w: min(100%, 310px);
-  margin-bottom: 28px;
+.around__go button:disabled {
+  color: var(--ink-dim);
+  cursor: default;
 }
 
-.kept__row > li > h3 {
-  font-size: 1.5rem;
-  line-height: 1.2;
+.around__go button:focus-visible {
+  border-radius: 50%;
 }
 
-.kept__row > li > p {
-  max-width: 19em;
-  margin-top: 6px;
+.around__rail {
+  display: flex;
+  gap: clamp(24px, 4vw, 56px);
+  margin-top: clamp(28px, 4.5svh, 48px);
+  padding: 4px var(--side) 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--side);
+  scrollbar-width: none;
+}
+
+.around__rail > li {
+  flex: none;
+  width: min(300px, 74vw);
+  scroll-snap-align: start;
+}
+
+.around__rail .iph {
+  --w: 100%;
+  margin-bottom: 24px;
+}
+
+.around__rail > li > h3 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+.around__rail > li > p {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 1.45;
   color: var(--ink-2);
+}
+
+/* A day and what stays private, as two of the app's cards. */
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(16px, 2vw, 24px);
+  padding-top: clamp(80px, 13svh, 144px);
+}
+
+.pair__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(24px, 3vw, 40px);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-xl);
+  background: var(--card);
+}
+
+.pair__card .textlink {
+  margin-top: auto;
+}
+
+.daylist,
+.keeps {
+  width: 100%;
+  margin: clamp(16px, 2.5svh, 24px) 0 28px;
+}
+
+.daylist li,
+.keeps li {
+  display: flex;
+  gap: 16px;
+  padding: 14px 0;
+}
+
+.daylist li + li,
+.keeps li + li {
+  border-top: 1px solid var(--divider);
+}
+
+.daylist time {
+  flex: none;
+  width: 5.2em;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.keeps {
+  margin-bottom: 12px;
+}
+
+.keeps li {
+  align-items: center;
+  gap: 12px;
+}
+
+.pair__note {
+  margin-bottom: 28px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+html.home .close__lede {
+  max-width: 30em;
+}
+
+@media (max-width: 980px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* On a phone there's no room beside the greeting, so the pill takes the row above it. */
+@media (max-width: 720px) {
+  .nav--pill .nav__row {
+    padding-top: 12px;
+    justify-content: center;
+  }
+
+  .nav--pill.is-stuck .nav__row {
+    transform: none;
+  }
+
+  .nav__pill {
+    flex: 1;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 -8px;
+    padding: 0 14px;
+  }
+
+  .nav--pill .logo {
+    font-size: 22px;
+  }
+
+  .nav--pill .nav__links {
+    gap: clamp(10px, 3.6vw, 16px);
+  }
+
+  .nav--pill .nav__links a {
+    font-size: 14px;
+  }
+
+  .hello__title {
+    --h: clamp(25px, 8vw, 52px);
+    padding-top: 80px;
+  }
+
+  .hello__phone {
+    margin-top: clamp(36px, 8svh, 72px);
+  }
+
+  .hello__phone .iph {
+    --w: clamp(264px, calc((100svh - 100px) * 0.4744), min(88vw, 400px));
+  }
+
+  .about__line {
+    max-width: none;
+  }
+
+  .about__act .btn {
+    height: 50px;
+    padding: 0 20px;
+    font-size: 15px;
+  }
+
+  .can__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .can__list li {
+    gap: 14px;
+    padding: 18px 0;
+  }
+
+  .can__list li:nth-child(n + 2) {
+    border-top: 1px solid var(--divider);
+  }
+
+  .around__go {
+    display: none;
+  }
 }
 
 /* ---------- Pages ---------- */
@@ -2998,7 +3360,6 @@ html:not(.js) .asks__list {
 /* ---------- Small screens ---------- */
 
 @media (max-width: 980px) {
-  .hero__grid,
   .stack__grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -3024,28 +3385,8 @@ html:not(.js) .asks__list {
     margin-top: 18px;
   }
 
-  .hero__phone .iph {
-    --w: min(310px, 80vw);
-  }
-
   .more__phone {
     grid-column: 1 / -1;
-  }
-
-  /* The three screens slide past sideways, with the next one showing at the edge. */
-  .kept__row {
-    grid-template-columns: repeat(3, min(290px, 74vw));
-    gap: 24px;
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--gutter);
-    scrollbar-width: none;
-  }
-
-  .kept__row > li {
-    scroll-snap-align: start;
   }
 }
 
@@ -3064,16 +3405,6 @@ html:not(.js) .asks__list {
 
   .logo {
     font-size: 26px;
-  }
-
-  .hero__cta {
-    gap: 10px;
-  }
-
-  .hero__cta .btn {
-    height: 50px;
-    padding: 0 20px;
-    font-size: 15px;
   }
 
   .more__phone {
