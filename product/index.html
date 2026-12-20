@@ -11,10 +11,12 @@
 <meta property="og:description" content="Onvoice keeps up with the conversation while it listens, so one sentence is enough to hand off a task, add an event or write a doc.">
 <meta property="og:url" content="https://onvoice.org/product">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/geist-serif.woff" as="font" type="font/woff" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=2026113005">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=2026122001">
+<link rel="stylesheet" href="/phone.css?v=2026122001">
 </head>
 <body>
 
@@ -106,108 +108,23 @@
       <p class="prose">Say “hey Onvoice”, then whatever you mean. It works out what you want, does it, and tells you what it did.</p>
     </div>
 
-    <!-- Seven asks and what each one leaves behind. main.js plays them in turn while the section is
-         on screen; a tap picks one. Without script, each ask carries its result in words. -->
+    <!-- Seven asks, each played out on the phone beside them. main.js plays them in turn while the
+         phone is on screen; a tap picks one. Without script, each ask carries its result in words. -->
     <div class="asks" id="asks">
       <ol class="asks__list" aria-label="Things to ask">
-        <li><button class="asks__item" type="button" aria-pressed="true" aria-controls="asksStage"><span class="asks__text"><span class="asks__wake">Hey Onvoice,</span> put lunch with Sam on Friday at noon.</span><small class="asks__done">On your Google Calendar, Friday at 12:00 PM</small><span class="asks__bar" aria-hidden="true"></span></button></li>
-        <li><button class="asks__item" type="button" aria-pressed="false" aria-controls="asksStage"><span class="asks__text"><span class="asks__wake">Hey Onvoice,</span> remind me at three to call Mom.</span><small class="asks__done">A reminder, today at 3:00 PM</small><span class="asks__bar" aria-hidden="true"></span></button></li>
-        <li><button class="asks__item" type="button" aria-pressed="false" aria-controls="asksStage"><span class="asks__text"><span class="asks__wake">Hey Onvoice,</span> I sent Priya the deck.</span><small class="asks__done">Ticked off your list</small><span class="asks__bar" aria-hidden="true"></span></button></li>
-        <li><button class="asks__item" type="button" aria-pressed="false" aria-controls="asksStage"><span class="asks__text"><span class="asks__wake">Hey Onvoice,</span> make a doc of what we just decided.</span><small class="asks__done">A doc on your screen, written from the conversation</small><span class="asks__bar" aria-hidden="true"></span></button></li>
-        <li><button class="asks__item" type="button" aria-pressed="false" aria-controls="asksStage"><span class="asks__text"><span class="asks__wake">Hey Onvoice,</span> chart how much I recorded this week.</span><small class="asks__done">A chart on your screen, drawn from your recordings</small><span class="asks__bar" aria-hidden="true"></span></button></li>
-        <li><button class="asks__item" type="button" aria-pressed="false" aria-controls="asksStage"><span class="asks__text"><span class="asks__wake">Hey Onvoice,</span> when did Priya say she could start?</span><small class="asks__done">“On the 3rd,” read aloud, from Tuesday’s call</small><span class="asks__bar" aria-hidden="true"></span></button></li>
-        <li><button class="asks__item" type="button" aria-pressed="false" aria-controls="asksStage"><span class="asks__text"><span class="asks__wake">Hey Onvoice,</span> ask Claude to draft the follow-up.</span><small class="asks__done">Handed to Claude, through your own account</small><span class="asks__bar" aria-hidden="true"></span></button></li>
+        <li><button class="asks__item" data-ask="lunch" type="button" aria-pressed="true" aria-controls="asksStage"><span class="asks__text"><span class="asks__wake">Hey Onvoice,</span> put lunch with Sam on Friday at noon.</span><small class="asks__done">On your Google Calendar, Friday at 12:00 PM</small><span class="asks__bar" aria-hidden="true"></span></button></li>
+        <li><button class="asks__item" data-ask="remind" type="button" aria-pressed="false" aria-controls="asksStage"><span class="asks__text"><span class="asks__wake">Hey Onvoice,</span> remind me at three to call Mom.</span><small class="asks__done">A reminder, today at 3:00 PM</small><span class="asks__bar" aria-hidden="true"></span></button></li>
+        <li><button class="asks__item" data-ask="sent" type="button" aria-pressed="false" aria-controls="asksStage"><span class="asks__text"><span class="asks__wake">Hey Onvoice,</span> I sent Priya the deck.</span><small class="asks__done">Ticked off your list</small><span class="asks__bar" aria-hidden="true"></span></button></li>
+        <li><button class="asks__item" data-ask="doc" type="button" aria-pressed="false" aria-controls="asksStage"><span class="asks__text"><span class="asks__wake">Hey Onvoice,</span> make a doc of what we just decided.</span><small class="asks__done">A doc on your screen, written from the conversation</small><span class="asks__bar" aria-hidden="true"></span></button></li>
+        <li><button class="asks__item" data-ask="chart" type="button" aria-pressed="false" aria-controls="asksStage"><span class="asks__text"><span class="asks__wake">Hey Onvoice,</span> chart how much I recorded this week.</span><small class="asks__done">A chart on your screen, drawn from your recordings</small><span class="asks__bar" aria-hidden="true"></span></button></li>
+        <li><button class="asks__item" data-ask="when" type="button" aria-pressed="false" aria-controls="asksStage"><span class="asks__text"><span class="asks__wake">Hey Onvoice,</span> when did Priya say she could start?</span><small class="asks__done">“On the 3rd,” read aloud, from Tuesday’s call</small><span class="asks__bar" aria-hidden="true"></span></button></li>
+        <li><button class="asks__item" data-ask="claude" type="button" aria-pressed="false" aria-controls="asksStage"><span class="asks__text"><span class="asks__wake">Hey Onvoice,</span> ask Claude to draft the follow-up.</span><small class="asks__done">Handed to Claude, through your own account</small><span class="asks__bar" aria-hidden="true"></span></button></li>
       </ol>
 
-      <div class="asks__stage" id="asksStage" aria-live="off">
-        <!-- 1. Calendar -->
-        <div class="out is-on" data-out="0">
-          <p class="out__ask" aria-hidden="true"><span class="asks__wake">Hey Onvoice,</span> put lunch with Sam on Friday at noon.</p>
-          <div class="cal">
-            <p class="cal__day"><b>Friday</b><span>Google Calendar</span></p>
-            <div class="cal__hours">
-              <span class="cal__h" style="--r:0">11</span>
-              <span class="cal__h" style="--r:1">12</span>
-              <span class="cal__h" style="--r:2">1</span>
-              <span class="cal__h" style="--r:3">2</span>
-              <div class="cal__busy" style="--from:2.5;--len:1">Design review</div>
-              <div class="cal__ev"><b>Lunch with Sam</b><span>12:00 to 1:00 PM</span></div>
-            </div>
-          </div>
-          <p class="out__said"><span class="out__orb orb"><svg><use href="#face"/></svg></span>“Lunch with Sam is on Friday at noon.”</p>
-        </div>
-
-        <!-- 2. Reminder -->
-        <div class="out" data-out="1">
-          <p class="out__ask" aria-hidden="true"><span class="asks__wake">Hey Onvoice,</span> remind me at three to call Mom.</p>
-          <div class="rem">
-            <span class="rem__dial" aria-hidden="true"><i class="rem__hand rem__hand--h"></i><i class="rem__hand rem__hand--m"></i></span>
-            <span class="rem__text"><b>Call Mom</b><span>Today, 3:00 PM</span></span>
-          </div>
-          <p class="out__said"><span class="out__orb orb"><svg><use href="#face"/></svg></span>“I’ll remind you at three.”</p>
-        </div>
-
-        <!-- 3. Off the list -->
-        <div class="out" data-out="2">
-          <p class="out__ask" aria-hidden="true"><span class="asks__wake">Hey Onvoice,</span> I sent Priya the deck.</p>
-          <ul class="list">
-            <li class="list__item list__item--done"><span class="list__box"></span><span class="list__text">Send Priya the deck</span></li>
-            <li class="list__item"><span class="list__box"></span><span class="list__text">Book the offsite venue</span></li>
-            <li class="list__item"><span class="list__box"></span><span class="list__text">Draft the release notes<span class="chip">For Josh</span></span></li>
-          </ul>
-          <p class="out__said"><span class="out__orb orb"><svg><use href="#face"/></svg></span>“Done. That’s off your list.”</p>
-        </div>
-
-        <!-- 4. A doc -->
-        <div class="out" data-out="3">
-          <p class="out__ask" aria-hidden="true"><span class="asks__wake">Hey Onvoice,</span> make a doc of what we just decided.</p>
-          <article class="sheet">
-            <h3>What we decided</h3>
-            <p class="sheet__meta">Weekly sync · written from the last 20 minutes</p>
-            <p><b>Beta</b>Moves to the 15th, so Priya can review it first.</p>
-            <p><b>Release notes</b>Josh drafts them by Thursday.</p>
-            <p><b>Offsite</b>Two venues to compare before Friday.</p>
-          </article>
-        </div>
-
-        <!-- 5. A chart -->
-        <div class="out" data-out="4">
-          <p class="out__ask" aria-hidden="true"><span class="asks__wake">Hey Onvoice,</span> chart how much I recorded this week.</p>
-          <figure class="bars" role="img" aria-label="Hours recorded each day this week, most on Tuesday">
-            <figcaption><b>6 h 40 min</b><span>recorded this week</span></figcaption>
-            <div class="bars__plot">
-              <span style="--v:.45;--i:0"><i></i>M</span>
-              <span class="is-top" style="--v:1;--i:1"><i></i>T</span>
-              <span style="--v:.62;--i:2"><i></i>W</span>
-              <span style="--v:.8;--i:3"><i></i>T</span>
-              <span style="--v:.38;--i:4"><i></i>F</span>
-              <span style="--v:.12;--i:5"><i></i>S</span>
-              <span style="--v:.06;--i:6"><i></i>S</span>
-            </div>
-          </figure>
-        </div>
-
-        <!-- 6. A spoken answer -->
-        <div class="out" data-out="5">
-          <p class="out__ask" aria-hidden="true"><span class="asks__wake">Hey Onvoice,</span> when did Priya say she could start?</p>
-          <div class="spoken">
-            <span class="spoken__orb orb"><svg><use href="#face"/></svg></span>
-            <p class="spoken__line">“On the 3rd, after her notice period.”</p>
-            <span class="spoken__wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-            <p class="spoken__from"><span>Tuesday’s call</span><span>14:32 in</span></p>
-          </div>
-        </div>
-
-        <!-- 7. Handed to Claude -->
-        <div class="out" data-out="6">
-          <p class="out__ask" aria-hidden="true"><span class="asks__wake">Hey Onvoice,</span> ask Claude to draft the follow-up.</p>
-          <div class="hand">
-            <p class="hand__to"><span>To Claude</span><span class="hand__arrow" aria-hidden="true"></span></p>
-            <p class="hand__body">Draft a short follow-up to Priya about the deck. She wants it before Thursday’s call.</p>
-            <p class="hand__how">Sent through your own Claude account</p>
-          </div>
-          <p class="out__said"><span class="out__orb orb"><svg><use href="#face"/></svg></span>“Sent to Claude.”</p>
-        </div>
+      <div class="asks__stage" id="asksStage">
+        <p class="asks__now" aria-hidden="true"></p>
+        <div class="iph" id="asksPhone" role="img" aria-label="Onvoice on an iPhone, doing what was asked"></div>
+        <p class="visually-hidden" id="asksSaid" aria-live="polite"></p>
       </div>
     </div>
   </section>
@@ -217,24 +134,8 @@
       <h2 class="more__title" id="moreTitle">Then just keep <em>talking.</em></h2>
       <p class="prose">For a few seconds after it answers, a follow-up doesn’t need its name. Ask the next thing the way you would anyone else.</p>
     </div>
-    <div class="convo" id="convo" role="img" aria-label="You ask: Hey Onvoice, when can Priya start? Onvoice: On the 3rd, after her notice period. You ask: And Sam? Onvoice: Sam can start on the 10th.">
-      <div class="convo__line" aria-hidden="true">
-        <span class="badge badge--you">You</span>
-        <p><span class="wake">Hey Onvoice,</span> when can Priya start?</p>
-      </div>
-      <div class="convo__reply" aria-hidden="true">
-        <span class="convo__orb"><span class="orb"><svg><use href="#face"/></svg></span></span>
-        <div><p>On the 3rd, after her notice period.</p><small>From Tuesday’s call</small></div>
-      </div>
-      <div class="convo__wait" aria-hidden="true"><span class="lamp"><i></i>Listening for a follow-up</span></div>
-      <div class="convo__line" aria-hidden="true">
-        <span class="badge badge--you">You</span>
-        <p>And Sam? <span class="convo__aside">No “hey Onvoice” needed</span></p>
-      </div>
-      <div class="convo__reply" aria-hidden="true">
-        <span class="convo__orb"><span class="orb"><svg><use href="#face"/></svg></span></span>
-        <div><p>Sam can start on the 10th.</p><small>From last Thursday’s call</small></div>
-      </div>
+    <div class="more__phone">
+      <div class="iph" data-scene="follow" role="img" aria-label="You ask: Hey Onvoice, when can Priya start? Onvoice: On the 3rd, after her notice period. Voice mode stays on, so you only say: And Sam? Onvoice: Sam can start on the 10th."></div>
     </div>
   </section>
 
@@ -255,6 +156,7 @@
   </div>
 </footer>
 
-<script src="/main.js?v=2026113005" defer></script>
+<script src="/phone.js?v=2026122001" defer></script>
+<script src="/main.js?v=2026122001" defer></script>
 </body>
 </html>

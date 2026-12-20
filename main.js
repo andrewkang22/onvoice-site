@@ -22,22 +22,6 @@ const onScroll = () => nav.classList.toggle('is-stuck', window.scrollY > 8);
 onScroll();
 window.addEventListener('scroll', onScroll, { passive: true });
 
-// ---------- Waveform: a fixed shape, so it looks the same on every load ----------
-const wave = document.getElementById('wave');
-if (wave) {
-  const bars = 44;
-  for (let i = 0; i < bars; i++) {
-    const t = i / (bars - 1);
-    // Three bursts of speech with quiet between them, like people taking turns.
-    const turns = Math.abs(Math.sin(Math.PI * 3 * t)) ** 0.8;
-    const grain = 0.6 + 0.4 * Math.abs(Math.sin(i * 2.3) + Math.cos(i * 0.9)) / 2;
-    const bar = document.createElement('span');
-    bar.style.setProperty('--h', String(Math.round(10 + 90 * turns * grain)));
-    bar.style.setProperty('--i', String(i));
-    wave.appendChild(bar);
-  }
-}
-
 // ---------- Sections ease in once ----------
 const reveals = document.querySelectorAll('.reveal');
 if (reduceMotion || !('IntersectionObserver' in window)) {
@@ -54,114 +38,6 @@ if (reduceMotion || !('IntersectionObserver' in window)) {
     { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
   );
   reveals.forEach((el) => seen.observe(el));
-}
-
-// ---------- The hero: a recording, played live ----------
-const SCRIPT = [
-  { who: 'Josh', text: 'Priya wants the deck before Thursday’s call.' },
-  { who: 'You', text: 'Okay. Hey Onvoice, add the deck to my list. That one’s for Josh.', wake: 2 },
-  { result: { label: 'On Josh’s list', title: 'Send Priya the deck', tick: true } },
-  { who: 'Josh', text: 'Good. Can she start before the launch?' },
-  { who: 'You', text: 'Hey Onvoice, when can Priya start?', wake: 2 },
-  { result: { label: 'From Tuesday’s call', body: 'Priya can start on the 3rd, after her notice period.' } },
-];
-
-const transcript = document.getElementById('transcript');
-const dockOrb = document.getElementById('dockOrb');
-const clock = document.getElementById('clock');
-
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-}
-
-async function speak(step) {
-  const line = el('div', 'line enter');
-  line.appendChild(el('span', step.who === 'You' ? 'badge badge--you' : 'badge', step.who));
-  const p = line.appendChild(el('p'));
-  transcript.appendChild(line);
-
-  const words = step.text.split(' ');
-  // The wake phrase is the first "Hey Onvoice," in the line; `wake` is its length in words.
-  const wakeAt = step.wake ? words.findIndex((w) => w === 'Hey') : -1;
-  let bed = null;
-  const spoken = [];
-
-  for (let i = 0; i < words.length; i++) {
-    const inWake = wakeAt >= 0 && i >= wakeAt && i < wakeAt + step.wake;
-    if (inWake && !bed) bed = p.appendChild(el('span', 'wake'));
-    const parent = inWake ? bed : p;
-    if (i > 0) parent.appendChild(document.createTextNode(' '));
-    const word = parent.appendChild(el('span', 'w is-tail', words[i]));
-    spoken.push(word);
-    if (spoken.length > 2) spoken[spoken.length - 3].classList.remove('is-tail');
-
-    if (inWake && i === wakeAt + step.wake - 1) {
-      // Heard: the orb answers, the way the chime does in the app.
-      dockOrb.classList.remove('is-heard');
-      void dockOrb.offsetWidth;
-      dockOrb.classList.add('is-heard');
-      await wait(420);
-    }
-    await wait(/[.,?]$/.test(words[i]) ? 330 : 150);
-  }
-  await wait(350);
-  spoken.forEach((w) => w.classList.remove('is-tail'));
-}
-
-function show(result) {
-  const card = el('div', 'result enter');
-  const label = card.appendChild(el('span', 'result__label'));
-  if (result.tick) label.appendChild(el('span', 'tick'));
-  label.appendChild(document.createTextNode(result.label));
-  if (result.title) card.appendChild(el('span', 'result__title', result.title));
-  if (result.body) card.appendChild(el('span', 'result__body', result.body));
-  transcript.appendChild(card);
-}
-
-async function play() {
-  for (;;) {
-    transcript.style.transition = 'opacity 0.4s';
-    transcript.style.opacity = '0';
-    await wait(420);
-    transcript.replaceChildren();
-    transcript.style.opacity = '1';
-    await wait(500);
-
-    for (const step of SCRIPT) {
-      if (step.result) {
-        await wait(650);
-        show(step.result);
-        await wait(1700);
-      } else {
-        await speak(step);
-        await wait(450);
-      }
-    }
-    await wait(5200);
-  }
-}
-
-if (transcript && !reduceMotion) {
-  // Keep the still frame until the stage is on screen, then start.
-  const start = new IntersectionObserver((entries, observer) => {
-    if (!entries.some((e) => e.isIntersecting)) return;
-    observer.disconnect();
-    setTimeout(play, 1600);
-  });
-  start.observe(transcript);
-
-  let seconds = 12 * 60 + 42;
-  setInterval(() => {
-    seconds += 1;
-    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
-    const s = String(seconds % 60).padStart(2, '0');
-    clock.textContent = `${m}:${s}`;
-  }, 1000);
 }
 
 // ---------- Product: one sentence, taken apart ----------
@@ -327,71 +203,54 @@ if (stack && !reduceMotion) {
   if (document.fonts) document.fonts.ready.then(() => { step = -1; if (fit()) update(); });
 }
 
-// ---------- Product: seven asks, each played out in the stage beside it ----------
+// ---------- Product: seven asks, each played out on the phone beside it ----------
 const asks = document.getElementById('asks');
-if (asks) {
+const player = window.OnvoicePhone;
+if (asks && player) {
   const items = [...asks.querySelectorAll('.asks__item')];
-  const outs = [...asks.querySelectorAll('.out')];
-  const stage = asks.querySelector('.asks__stage');
+  const now = asks.querySelector('.asks__now');
+  const said = document.getElementById('asksSaid');
+  const phone = player.mount(document.getElementById('asksPhone'));
+  const HOLD = 3200; // How long the finished screen stays up before the next ask.
   let cur = 0;
-  outs.forEach((o) => [...o.children].forEach((c, k) => c.style.setProperty('--k', String(k))));
-  function show(i) {
+  let resting = false;
+  let due = false;
+
+  async function show(i, picked) {
     cur = (i + items.length) % items.length;
+    due = false;
     items.forEach((b, j) => {
       b.setAttribute('aria-pressed', String(j === cur));
       b.classList.toggle('is-past', j < cur);
     });
-    outs.forEach((o, j) => o.classList.toggle('is-on', j === cur));
+    now.innerHTML = items[cur].querySelector('.asks__text').innerHTML;
+    // Say the result only when someone picked it, not on every turn of the autoplay.
+    if (picked) said.textContent = items[cur].querySelector('.asks__done').textContent;
+    const scene = player.SCENES[items[cur].dataset.ask];
+    if (!player.still) asks.style.setProperty('--dur', `${(await player.length(scene)) + HOLD}ms`);
+    const finished = await phone.play(async (p) => { await scene(p); await p.wait(HOLD); });
+    if (!finished || player.still) return;
+    if (resting) due = true;
+    else show(cur + 1);
   }
-  // Announce a result only when someone picked it, not on every turn of the autoplay.
-  items.forEach((b, i) => b.addEventListener('click', () => { stage.setAttribute('aria-live', 'polite'); show(i); }));
-  if (reduceMotion || !('IntersectionObserver' in window)) {
+  const rest = (on) => {
+    resting = on;
+    if (!on && due) show(cur + 1);
+  };
+
+  items.forEach((b, i) => b.addEventListener('click', () => show(i, true)));
+  if (player.still) {
     asks.classList.add('is-static');
   } else {
-    asks.addEventListener('animationend', (e) => {
-      if (e.animationName === 'asks-fill') show(cur + 1);
-    });
-    new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) asks.classList.toggle('is-playing', e.isIntersecting);
-      },
-      { threshold: 0.35 },
-    ).observe(asks);
-    // Hold still while someone reads the result or moves through the list by keyboard.
-    stage.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse') asks.classList.add('is-paused');
-    });
-    stage.addEventListener('pointerleave', () => asks.classList.remove('is-paused'));
-    asks.addEventListener('focusin', (e) => {
-      if (e.target.matches(':focus-visible')) asks.classList.add('is-paused');
-    });
-    asks.addEventListener('focusout', (e) => {
-      if (!asks.contains(e.relatedTarget)) asks.classList.remove('is-paused');
-    });
+    phone.onwake = (on) => asks.classList.toggle('is-playing', on);
+    phone.onwake(phone.awake);
+    // Stay on this ask while someone is looking at it or moving through the list by keyboard.
+    asks.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') rest(true); });
+    asks.addEventListener('pointerleave', () => rest(false));
+    asks.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) rest(true); });
+    asks.addEventListener('focusout', (e) => { if (!asks.contains(e.relatedTarget)) rest(false); });
   }
   show(0);
-}
-
-// ---------- Product: a follow-up, played once ----------
-const convo = document.getElementById('convo');
-if (convo) {
-  const parts = [...convo.children];
-  const windowLine = parts.find((p) => p.classList.contains('convo__wait'));
-  const at = [0, 1100, 2100, 3400, 4500];
-  if (reduceMotion || !('IntersectionObserver' in window)) {
-    parts.forEach((p) => p.classList.add('is-on'));
-  } else {
-    const convoSeen = new IntersectionObserver(
-      (entries, observer) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        observer.disconnect();
-        parts.forEach((p, i) => setTimeout(() => p.classList.add('is-on'), at[i] ?? i * 1000));
-        if (windowLine) setTimeout(() => windowLine.classList.add('is-done'), at[3] + 200);
-      },
-      { threshold: 0.45 },
-    );
-    convoSeen.observe(convo);
-  }
 }
 
 // ---------- A day: the clock, the ruler and the tally follow the moment on screen ----------
@@ -413,20 +272,6 @@ if (day) {
       out[k] = (out[k] || 0) + (n ? Number(n) : 1);
     }
     return out;
-  });
-
-  // The pieces of each moment, in reading order, so they can assemble one after another.
-  const PIECES = [
-    '.moment__when', '.la', '.heard__line', '.todo', '.todo .chip',
-    '.note', '.note header', '.note__sum', '.note__label', '.note li',
-    '.event', '.notif', '.notif__acts', '.draft', '.doc', '.doc > *',
-    '.ask__q', '.ask__a', '.ask__from', '.moment__note',
-  ].join(', ');
-  moments.forEach((m) => {
-    m.querySelectorAll(PIECES).forEach((piece, k) => {
-      piece.classList.add('pc');
-      piece.style.setProperty('--k', String(k));
-    });
   });
 
   function setClock(time, ampm) {
