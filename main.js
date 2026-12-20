@@ -67,6 +67,172 @@ if (hello) {
   ends();
 }
 
+// ---------- Home: what's said around the phone ----------
+// Arrows carry it in. Each one flies from its few words, loops the loop, bounces off the phone
+// and is pulled in after; then the next words come, with a new path.
+const drift = document.getElementById('drift');
+if (drift) {
+  const ROOM = ['“Priya wants the deck before Thursday”', '“Let’s move it to the 15th”', '“Lunch Friday, at noon?”', '“Josh owns the release notes”'];
+  const YOU = ['“Hey Onvoice, that one’s for Josh”', '“Remind me at three to call Mom”', '“When did Priya say she could start?”', '“Make a doc of what we decided”'];
+  const STEPS = 110;
+  const LIFE = { draw: 0.3, land: 1.8, leave: 4.4, gone: 5.3, next: 5.8 }; // seconds
+  const phoneEl = drift.parentElement.querySelector('.iph');
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = drift.appendChild(document.createElementNS(NS, 'svg'));
+  const between = (a, b) => a + Math.random() * (b - a);
+  const unit = (n) => Math.min(Math.max(n, 0), 1);
+  const smooth = (n) => n * n * (3 - 2 * n);
+  const box = {};
+
+  // side: -1 left, 1 right. y: how far down the phone. at: where in its life it starts.
+  const arrows = [
+    { side: -1, y: 0.03, inset: 0, at: 1.2, said: 0 },
+    { side: 1, y: 0.09, inset: 0.1, at: 0, said: 0 },
+    { side: -1, y: 0.35, inset: 0.16, at: -1.6, said: 2 },
+    { side: 1, y: 0.42, inset: 0, at: -2.9, said: 2 },
+  ].map((a) => {
+    const path = svg.appendChild(document.createElementNS(NS, 'path'));
+    const words = drift.appendChild(document.createElement('p'));
+    return { ...a, path, words, t: a.at, phase: between(0, 6) };
+  });
+
+  const measure = () => {
+    const d = drift.getBoundingClientRect();
+    const p = phoneEl.getBoundingClientRect();
+    box.w = d.width;
+    box.left = p.left - d.left;
+    box.right = p.right - d.left;
+    box.pw = p.width;
+    box.h = p.height;
+    box.over = box.left < 200;
+    box.edge = Math.max(box.w < 720 ? 20 : 40, (box.w - 1160) / 2);
+    drift.parentElement.classList.toggle('is-over', box.over);
+    arrows.forEach(place);
+  };
+
+  // Where an arrow's words sit, and the two ends of its path.
+  function place(a, i) {
+    a.off = box.over && i > 1;
+    a.words.hidden = a.off;
+    if (a.off) { a.path.setAttribute('d', ''); return; }
+    a.words.textContent = (a.side < 0 ? ROOM : YOU)[a.said % 4];
+    const room = box.over ? box.w / 2 - box.edge - 12 : box.left - box.edge;
+    if (!box.over) a.words.style.maxWidth = `${Math.min(200, room * 0.72)}px`;
+    const w = a.words.offsetWidth;
+    const h = a.words.offsetHeight;
+    const out = box.edge + (box.over ? 0 : room * a.inset * 0.6);
+    const x = a.side < 0 ? out : box.w - out - w;
+    const y = box.over ? -148 + (a.side > 0 ? 8 : 0) : box.h * a.y;
+    a.words.style.transform = `translate(${x}px, ${y}px)`;
+    if (box.over) {
+      a.from = [x + w * (a.side < 0 ? 0.28 : 0.72), y + h + 8];
+      a.to = [box.w / 2 + a.side * box.pw * 0.17, -10];
+    } else {
+      a.from = [x + w * (a.side < 0 ? 0.34 : 0.66), y + h + 10];
+      a.to = [a.side < 0 ? box.left - 12 : box.right + 12, y + h + Math.min(96, 40 + room * 0.16)];
+    }
+  }
+
+  // A new flight: a wider or tighter loop, over or under, now and then two.
+  function vary(a) {
+    const twice = !box.over && box.left > 320 && Math.random() < 0.34;
+    a.loop = { turns: twice ? 2 : 1, size: twice ? between(0.66, 0.8) : between(0.88, 1.18), mid: between(0.42, 0.56), over: box.h < 720 || Math.random() < 0.72 ? 1 : -1, sag: between(0.6, 1.25) };
+  }
+
+  function draw(a) {
+    if (a.off) return;
+    const { t, phase, loop } = a;
+    const [ax, ay] = a.from;
+    let [bx, by] = a.to;
+    const far = Math.hypot(bx - ax, by - ay);
+    const landed = Math.max(0, t - LIFE.land);
+    const hop = t > LIFE.land ? Math.min(24, far * 0.1) * Math.exp(-2.4 * landed) * Math.abs(Math.sin(8.5 * landed)) : 0;
+    const bob = Math.sin(t * 2.1 + phase);
+    if (box.over) { bx += 3 * bob; by -= hop; } else { by += 5 * bob; bx += a.side * hop; }
+    const sway = Math.sin(t * 1.5 + phase * 2) * far * 0.05;
+    const c1 = box.over ? [ax, ay + 34 + sway] : [ax + (bx - ax) * 0.08, ay + far * 0.3 * loop.sag + sway];
+    const c2 = box.over ? [bx, by - 46] : [bx - (bx - ax) * 0.5, by + far * 0.1 * loop.sag - sway];
+    const curve = (s) => {
+      const q = 1 - s;
+      return [0, 1].map((k) => q * q * q * [ax, ay][k] + 3 * q * q * s * c1[k] + 3 * q * s * s * c2[k] + s * s * s * [bx, by][k]);
+    };
+    // The loop turns about the way the path is heading, and the path creeps on while it does.
+    const creep = loop.turns === 2 ? 0.3 : 0.14;
+    const s0 = loop.mid - creep / 2;
+    const p0 = curve(loop.mid - 0.04);
+    const p1 = curve(loop.mid + 0.04);
+    const n = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
+    const along = [(p1[0] - p0[0]) / n, (p1[1] - p0[1]) / n];
+    const up = [along[1], -along[0]].map((v) => v * -a.side * loop.over);
+    const r = Math.min(Math.max(far * 0.115, 12), box.over ? 15 : 34) * loop.size * (1 + 0.13 * Math.sin(t * 2.6 + phase));
+    const pts = [];
+    const run = [0];
+    for (let i = 0; i <= STEPS; i++) {
+      const s = i / STEPS;
+      const u = unit((s - 0.25) / 0.5);
+      const at = s < 0.25 ? (s / 0.25) * s0 : s > 0.75 ? s0 + creep + ((s - 0.75) / 0.25) * (1 - s0 - creep) : s0 + creep * u;
+      const turn = 2 * Math.PI * loop.turns * (loop.turns === 2 ? u : smooth(u));
+      const [x, y] = curve(at);
+      const f = r * Math.sin(turn);
+      const g = r * (1 - Math.cos(turn));
+      pts.push([x + along[0] * f + up[0] * g, y + along[1] * f + up[1] * g]);
+      if (i) run.push(run[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    }
+    const head = smooth(unit((t - LIFE.draw) / (LIFE.land - LIFE.draw))) * run[STEPS];
+    const tail = unit((t - LIFE.leave) / (LIFE.gone - LIFE.leave)) ** 2 * run[STEPS];
+    if (head < 3 || tail > run[STEPS] - 16) { a.path.setAttribute('d', ''); return; }
+    const point = (len) => {
+      let i = 1;
+      while (i < STEPS && run[i] < len) i++;
+      const k = unit((len - run[i - 1]) / (run[i] - run[i - 1] || 1));
+      return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k];
+    };
+    const line = [point(tail), ...pts.filter((_, i) => run[i] > tail && run[i] < head), point(head)];
+    const tip = line[line.length - 1];
+    const back = point(Math.max(0, head - 7));
+    const heading = Math.atan2(tip[1] - back[1], tip[0] - back[0]);
+    const barb = (turn) => `${(tip[0] - 11 * Math.cos(heading + turn)).toFixed(1)} ${(tip[1] - 11 * Math.sin(heading + turn)).toFixed(1)}`;
+    const end = `${tip[0].toFixed(1)} ${tip[1].toFixed(1)}`;
+    a.path.setAttribute('d', `M${line.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')}M${barb(0.55)}L${end}L${barb(-0.55)}`);
+  }
+
+  measure();
+  arrows.forEach(vary);
+  if (reduceMotion) {
+    const pose = () => { measure(); arrows.forEach((a) => { a.t = 3.4; a.words.classList.add('is-on'); draw(a); }); };
+    pose();
+    window.addEventListener('resize', pose);
+    if (document.fonts) document.fonts.ready.then(pose);
+  } else {
+    let last = 0;
+    let frame = 0;
+    const step = (now) => {
+      const dt = Math.min(now - last, 50) / 1000;
+      last = now;
+      arrows.forEach((a, i) => {
+        a.t += dt;
+        if (a.t > LIFE.next) {
+          a.t = 0;
+          a.said += 1;
+          vary(a);
+          place(a, i);
+        }
+        a.words.classList.toggle('is-on', a.t > 0 && a.t < LIFE.leave + 0.35);
+        draw(a);
+      });
+      frame = requestAnimationFrame(step);
+    };
+    new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(frame);
+      if (!e.isIntersecting) return;
+      last = performance.now();
+      frame = requestAnimationFrame(step);
+    }).observe(drift);
+    window.addEventListener('resize', measure);
+    if (document.fonts) document.fonts.ready.then(measure);
+  }
+}
+
 // ---------- Sections ease in once ----------
 const reveals = document.querySelectorAll('.reveal');
 if (reduceMotion || !('IntersectionObserver' in window)) {

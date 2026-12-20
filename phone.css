@@ -134,6 +134,24 @@
   background: #000;
 }
 
+/* The dot iOS lights beside the camera while an app is using the microphone. */
+.hello__phone .is-mic .p-island::after {
+  content: "";
+  position: absolute;
+  right: calc(13 * var(--u));
+  top: 50%;
+  width: calc(7 * var(--u));
+  height: calc(7 * var(--u));
+  margin-top: calc(-3.5 * var(--u));
+  border-radius: 50%;
+  background: #ff9f0a;
+}
+
+.p-talk.is-leaving {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
 .p-homebar {
   position: absolute;
   z-index: 32;

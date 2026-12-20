@@ -242,6 +242,7 @@
       this.status.classList.toggle('is-light', !!light);
       this.status.classList.toggle('is-timeless', !!def.locked);
       this.homebar.classList.toggle('is-light', !!def.light);
+      this.host.classList.toggle('is-mic', this.stack.some((s) => s.name === 'live'));
       this.stage.style.background = def.sheet ? '#000' : '';
       return args;
     }
@@ -463,28 +464,24 @@
   const AFTER = { note: { ...SYNC }, todos: [VENUE, { ...CALL }], next: { icon: 'calendar-outline', title: 'Lunch with Sam', at: 'Fri at 12 PM · Google Calendar' } };
 
   const SCENES = {
-    // Home page: a whole recording, from the tap on the orb to the list it leaves behind.
+    // Home page: always on the recording screen. The room talks, you ask, and it keeps listening.
     hero: async (p) => {
-      p.cut('home', {}, '9:42');
-      await p.wait(2000);
-      await p.tap('[data-rec]');
-      await p.go('live', {});
-      await p.wait(1100);
+      p.cutLive({ clock: 0, time: '9:42' });
+      await p.wait(1900);
       await p.say('Priya wants the deck before Thursday’s call.');
       await p.wait(400);
       await p.ask('Okay. Hey Onvoice, that one’s for Josh.', { q: 'That one’s for Josh.', a: 'Got it, “Send Priya the deck” is for Josh. Off your list.', undo: true });
       await p.wait(2300);
       await p.ask('And when can she start?', { q: 'And when can she start?', a: 'On the 3rd, after her notice period.' });
       p.rest();
-      await p.wait(2600);
-      await p.tap('[data-stop]');
-      await p.back({ ...AFTER, todos: [VENUE, { ...CALL, fresh: true }] });
-      await p.wait(2600);
-      await p.tap('[data-note]');
-      await p.go('note');
-      await p.wait(5200);
-      await p.back();
-      await p.wait(900);
+      await p.wait(2000);
+      for (const line of ROOM) {
+        await p.say(line);
+        await p.wait(700);
+      }
+      await p.wait(1500);
+      p.$('.p-talk').classList.add('is-leaving');
+      await p.wait(600);
     },
 
     'still-home': async (p) => { p.cut('home'); },
