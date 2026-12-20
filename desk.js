@@ -11,13 +11,13 @@
    It fills the width it's given, and only runs while it's on screen. */
 (() => {
   const LINES = [
-    'Morning. Let’s start with the beta.',
+    'Morning. Let\u2019s start with the beta.',
     'Can we move it to the 15th?',
     'That gives Priya time to review it.',
     'Josh, can you draft the release notes?',
-    'Sure. You’ll have them Thursday.',
+    'Sure. You\u2019ll have them Thursday.',
     'We still need a venue for the offsite.',
-    'I found two. I’ll compare them by Friday.',
+    'I found two. I\u2019ll compare them by Friday.',
     'Great. Same time next week.',
   ];
 
@@ -227,7 +227,7 @@
   const HTML = `<style>${CSS}</style><div class="room"><div class="desk">${svg('table', table())}
     <div class="on air"><i></i><i></i><i></i></div>${svg('things', laptop() + keyboard() + mouse() + phone())}
     <div class="on screen"><div class="said"><div></div></div><div class="bar"><b>9:42</b><i></i></div><div class="isle"></div>
-    <div class="dock"><p class="now">Listening · 0:00</p><div class="wave">${wave}</div><div class="stop">Stop</div></div><div class="home"></div></div></div></div>`;
+    <div class="dock"><p class="now">Listening \u00b7 0:00</p><div class="wave">${wave}</div><div class="stop">Stop</div></div><div class="home"></div></div></div></div>`;
 
   class OnvoiceDesk extends HTMLElement {
     connectedCallback() {
@@ -235,7 +235,7 @@
       const root = this.attachShadow({ mode: 'open' });
       root.innerHTML = HTML.replace(/var\(--cap\)/g, 'var(--capc)');
       if (!this.hasAttribute('role')) this.setAttribute('role', 'img');
-      if (!this.hasAttribute('aria-label')) this.setAttribute('aria-label', 'An iPhone on a desk, beside a laptop, a keyboard and a mouse. Onvoice is recording on it, and what’s said in the room appears on its screen line by line.');
+      if (!this.hasAttribute('aria-label')) this.setAttribute('aria-label', 'An iPhone on a desk, beside a laptop, a keyboard and a mouse. Onvoice is recording on it, and what\u2019s said in the room appears on its screen line by line.');
       this.page = root.querySelector('.said div');
       this.hole = root.querySelector('.said');
       this.dock = root.querySelector('.dock');
@@ -275,7 +275,7 @@
 
     tick(s) {
       this.sec = s;
-      this.clock.textContent = `Listening · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      this.clock.textContent = `Listening \u00b7 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     }
 
     say(text) {
