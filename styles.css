@@ -1044,6 +1044,17 @@ html:not(.js) .peek {
   margin-top: clamp(28px, 4.5svh, 44px);
 }
 
+/* The desk scene (desk.js) runs the width of the page. */
+.desk {
+  display: block;
+  max-width: 1500px;
+  margin: 0 auto clamp(72px, 11svh, 120px);
+}
+
+.about:has(+ .desk) {
+  padding-bottom: clamp(24px, 4svh, 44px);
+}
+
 /* Sections under the greeting are titled the way the app titles "Coming up". */
 .home__title {
   font-size: clamp(1.875rem, 2.9vw, 2.5rem);
