@@ -35,6 +35,7 @@ if (hello) {
   const title = document.getElementById('helloTitle');
   const phone = document.getElementById('helloPhone');
   const veil = document.getElementById('veil');
+  const wordsFirst = !!hello.querySelector('.hello__first');
   const clamp = (n) => Math.min(Math.max(n, 0), 1);
   let queued = false;
   const paint = () => {
@@ -44,7 +45,9 @@ if (hello) {
     const from = Math.max(0, box.top + y - window.innerHeight); // where the phone first shows
     const hidden = box.bottom + y + 24 - window.innerHeight;
     title.style.setProperty('--gone', clamp(y / (title.offsetHeight * 0.45)).toFixed(3));
-    const showing = clamp((window.innerHeight - box.top) / (window.innerHeight * 0.3));
+    // With the words first, only a sliver of the phone shows until you scroll, and it stays sharp.
+    const sliver = wordsFirst ? 0.16 : 0;
+    const showing = clamp(((window.innerHeight - box.top) / window.innerHeight - sliver) / 0.3);
     const left = hidden > from ? showing * clamp(1 - (y - from) / (hidden - from)) : 0;
     veil.style.setProperty('--veil', left.toFixed(3));
     veil.hidden = left === 0;
@@ -118,7 +121,7 @@ if (drift) {
     box.over = Math.min(box.left, gap) < (aside ? 150 : 200);
     const edge = Math.max(box.w < 720 ? 20 : 40, (box.w - 1160) / 2);
     box.edge = aside ? { '-1': Math.max(40, box.left - 360), 1: Math.max(24, gap - 230) } : { '-1': edge, 1: edge };
-    arrows.forEach((a, i) => { a.down = aside ? [0.12, 0.06, Math.max(0.4, 0.12 + 200 / box.h), 0.46][i] : a.y; });
+    arrows.forEach((a, i) => { a.down = aside ? [0.12, 0.06, Math.max(0.4, 0.12 + 200 / box.h), 0.46][i] : a.y + (hello.querySelector('.hello__first') ? 0.11 : 0); });
     drift.parentElement.classList.toggle('is-over', box.over);
     arrows.forEach(place);
   };
