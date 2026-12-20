@@ -217,28 +217,40 @@ if (drift) {
 
   measure();
   arrows.forEach(vary);
-  // With the words first, nothing moves until the page is scrolled. Then the arrows start from
-  // nothing, one after the other.
+  // With the words first, there are no arrows until you scroll, and then the scroll draws them:
+  // each is drawn as the phone comes up, stays put when you stop, and goes back as you go back.
   const held = !!hello.querySelector('.hello__first');
-  const whenScrolled = (start) => {
-    if (!held) { start(); return; }
-    const go = () => {
-      if (window.scrollY <= 8) return;
-      window.removeEventListener('scroll', go);
-      hello.classList.add('is-going');
-      start();
+  if (held) {
+    let frame = 0;
+    const aim = (i) => {
+      const up = (window.innerHeight - phoneEl.getBoundingClientRect().top) / window.innerHeight;
+      const from = (box.over ? 0.2 : 0.3) + i * 0.085;
+      return unit((up - from) / 0.36) * (LIFE.land + 1.4);
     };
-    window.addEventListener('scroll', go, { passive: true });
-    go();
-  };
-  if (held) arrows.forEach((a, i) => { a.t = [0, -0.5, -1.6, -2.9][i]; });
-  if (reduceMotion) {
+    const follow = (jump) => {
+      frame = 0;
+      let moving = false;
+      arrows.forEach((a, i) => {
+        const off = aim(i) - a.t;
+        a.t = jump || Math.abs(off) < 0.004 ? a.t + off : a.t + off * 0.2;
+        if (a.t !== aim(i)) moving = true;
+        a.words.classList.toggle('is-on', a.t > 0.02);
+        draw(a);
+      });
+      if (moving) frame = requestAnimationFrame(() => follow());
+    };
+    const onMove = () => { if (reduceMotion) follow(true); else if (!frame) frame = requestAnimationFrame(() => follow()); };
+    const fit = () => { measure(); follow(true); };
+    arrows.forEach((a) => { a.t = 0; });
+    fit();
+    window.addEventListener('scroll', onMove, { passive: true });
+    window.addEventListener('resize', fit);
+    if (document.fonts) document.fonts.ready.then(fit);
+  } else if (reduceMotion) {
     const pose = () => { measure(); arrows.forEach((a) => { a.t = 3.4; a.words.classList.add('is-on'); draw(a); }); };
-    whenScrolled(() => {
-      pose();
-      window.addEventListener('resize', pose);
-      if (document.fonts) document.fonts.ready.then(pose);
-    });
+    pose();
+    window.addEventListener('resize', pose);
+    if (document.fonts) document.fonts.ready.then(pose);
   } else {
     let last = 0;
     let frame = 0;
@@ -258,12 +270,12 @@ if (drift) {
       });
       frame = requestAnimationFrame(step);
     };
-    whenScrolled(() => new IntersectionObserver(([e]) => {
+    new IntersectionObserver(([e]) => {
       cancelAnimationFrame(frame);
       if (!e.isIntersecting) return;
       last = performance.now();
       frame = requestAnimationFrame(step);
-    }).observe(drift));
+    }).observe(drift);
     window.addEventListener('resize', measure);
     if (document.fonts) document.fonts.ready.then(measure);
   }

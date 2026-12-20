@@ -6,7 +6,8 @@
    It stands alone: this one file, no libraries, no images, its styles kept to itself.
      <script src="desk.js" defer></script>
      <onvoice-desk></onvoice-desk>
-   Optional: theme="light" or "dark" (otherwise it follows the system), and
+   Optional: theme="light" or "dark" (otherwise it follows the system); whole, to keep all of the
+   desk in view however narrow it's shown (otherwise it comes in closer, on the phone); and
    lines='["First thing said.", "Then this."]' for other words.
    It fills the width it's given, and only runs while it's on screen. */
 (() => {
@@ -89,61 +90,82 @@
     return s + slab(desk, TOP, -11, 0, '#side', '#top') + path(flat(desk(TOP)), '#sheen');
   };
 
-  const laptop = () => {
-    const at = put(-14, -104);
-    const base = round(206, 124, 9);
-    const back = -104 - 59;
-    const lean = rad(21);
-    const lid = (pts, off = 0) => pts.map(([x, v]) => [-14 + x, back - v * Math.sin(lean) - off * Math.cos(lean), 7 + v * Math.cos(lean) - off * Math.sin(lean)]);
-    const up = (w, h, r, x, v) => lid(shift(round(w, h, r), x, v));
-    let s = shade(at, base, 5, 9, 6, 0.5) + shade(at, base, 1, 3, 2, 0.35);
-    const face = shift(round(206, 116, 8), 0, 58);
-    s += path(hull([...lid(face), ...lid(face, 4)]), '#side') + path(flat(lid(face)), '#lid', rim);
-    s += path(flat(up(196, 106, 4, 0, 58.5)), '#screen');
-    // a generic window: a bar, a sidebar, a few lines and a card
-    s += path(flat(up(160, 80, 5, 0, 59)), 'win');
-    s += path(flat(up(38, 80, 5, -61, 59)), 'win2');
-    [0, 1, 2, 3].forEach((i) => { s += path(flat(up([22, 26, 18, 24][i], 3.4, 1.7, [-61, -59, -63, -60][i], 87 - i * 9.4)), 'ink'); });
-    s += path(flat(up(56, 6, 3, -4, 87)), 'ink2');
-    [0, 1, 2].forEach((i) => { s += path(flat(up([100, 92, 68][i], 3.4, 1.7, [18, 14, 2][i], 75.5 - i * 7)), 'ink'); });
-    s += path(flat(up(47, 25, 4, -8.5, 37.5)), 'win2') + path(flat(up(47, 25, 4, 44.5, 37.5)), 'win2');
-    s += path(flat(up(196, 106, 4, 0, 58.5)), '#glare');
-    s += slab(at, base, 0, 7, '#side', '#base');
-    s += path(flat(at(shift(round(184, 62, 4), 0, -22), 7)), 'well');
-    for (let r = 0; r < 5; r += 1) for (let c = 0; c < 14; c += 1) s += path(flat(at(shift(round(10.9, 10, 2), -84.8 + c * 13.05, -46.4 + r * 12.2), 7.4)), 'cap');
-    return s + path(flat(at(shift(round(70, 38, 4), 0, 36), 7)), 'pad', rim);
+  // Both keyboards are laid out alike: six rows, 14.5 keys wide, arrows in an upturned T.
+  const ones = (n) => Array(n).fill(1);
+  const ROWS = [[1.5, ...ones(13)], [...ones(13), 1.5], [1.5, ...ones(13)], [1.75, ...ones(11), 1.75], [2.25, ...ones(10), 2.25], [1, 1, 1, 1.25, 5, 1.25, 1]];
+  const keys = (W, D, gap) => {
+    const [u, v] = [W / 14.5, D / 6];
+    const out = [];
+    const key = (x, y, w, h) => out.push(shift(round(w * u - gap, h * v - gap, Math.min(1.9, (h * v - gap) / 2.6)), -W / 2 + (x + w / 2) * u, -D / 2 + (y + h / 2) * v));
+    ROWS.forEach((row, r) => { let x = 0; row.forEach((w) => { key(x, r, w, 1); x += w; }); });
+    key(11.5, 5.5, 1, 0.5); key(12.5, 5, 1, 0.5); key(12.5, 5.5, 1, 0.5); key(13.5, 5.5, 1, 0.5);
+    return out;
   };
 
+  // After a MacBook: thin, a dark edge to edge display with its notch, a dark keyboard, a big trackpad.
+  const laptop = () => {
+    const [cx, cy, W, D, H] = [-14, -102, 206, 132, 5.4];
+    const at = put(cx, cy);
+    const base = round(W, D, 11);
+    const back = cy - D / 2 + 3;
+    const lean = rad(21);
+    const lid = (pts, off = 0) => pts.map(([x, v]) => [cx + x, back - v * Math.sin(lean) - off * Math.cos(lean), H + v * Math.cos(lean) - off * Math.sin(lean)]);
+    const up = (w, h, r, x, v) => lid(shift(round(w, h, r), x, v));
+    const on = (w, h, r, x, v, fill, more) => path(flat(up(w, h, r, x, v)), fill, more);
+    let s = shade(at, base, 5, 9, 6, 0.5) + shade(at, base, 1, 3, 2, 0.35);
+    const face = shift(round(W, 128, 9), 0, 64);
+    s += path(hull([...lid(face), ...lid(face, 2.6)]), '#side') + path(flat(lid(face)), '#lid', rim);
+    s += on(W - 3.4, 122, 7.4, 0, 65.4, 'bez') + on(196, 114.5, 5, 0, 66, '#screen');
+    s += on(196, 5.4, 2.6, 0, 120.6, 'bar') + on(25, 6.4, 2.4, 0, 121.4, 'bez');
+    // a generic window, and the dock
+    s += on(136, 78, 5, 6, 70, 'win') + on(36, 78, 5, -44, 70, 'win2');
+    [0, 1, 2].forEach((i) => { s += on(3.2, 3.2, 1.6, -56.5 + i * 5.2, 103.4, 'ink2'); });
+    [0, 1, 2, 3].forEach((i) => { s += on([20, 24, 17, 22][i], 3, 1.5, [-47, -45, -48.5, -46][i], 93 - i * 8.6, 'ink'); });
+    s += on(46, 5, 2.5, 2, 98, 'ink2');
+    [0, 1, 2].forEach((i) => { s += on([86, 79, 58][i], 3, 1.5, [22, 18.5, 8][i], 87.5 - i * 6.6, 'ink'); });
+    s += on(41, 24, 3.6, -0.5, 49, 'win2') + on(41, 24, 3.6, 44.5, 49, 'win2');
+    s += on(94, 12, 4, 0, 19, 'bar');
+    for (let i = 0; i < 8; i += 1) s += on(8.4, 8.4, 2.3, -38.5 + i * 11, 19, i % 3 ? 'ink' : 'ink2');
+    s += on(196, 114.5, 5, 0, 66, '#glare');
+    // the base, with the scoop you open it by
+    s += slab(at, base, 0.8, H, '#side', '#base') + path(flat(at(shift(round(W - 14, 3.4, 1.7), 0, -D / 2 + 2.6), H)), 'bez', 'opacity=".7"');
+    s += path(flat(at(shift(round(34, 3, 1.5), 0, D / 2 - 1.5), H)), 'well');
+    s += path(flat(at(shift(round(166, 64, 3.4), 0, -25), H)), 'keywell');
+    keys(164, 62, 1.5).forEach((k) => { s += path(flat(at(shift(k, 0, -25), H)), 'key'); });
+    [-1, 1].forEach((side) => { for (let c = 0; c < 4; c += 1) for (let r = 0; r < 22; r += 1) s += path(flat(at(shift(round(1.1, 1.1, 0.54), side * (88.2 + c * 2.6), -55 + r * 2.85), H)), 'well'); });
+    return s + path(flat(at(shift(round(88, 49, 4.4), 0, 36.5), H)), 'pad', rim);
+  };
+
+  // After a Magic Keyboard: a thin wedge of metal, higher at the back, its white keys out to the edge.
   const keyboard = () => {
     const at = put(-118, 58, -3);
-    const body = round(178, 74, 9);
-    let s = shade(at, body, 4, 7, 4, 0.5) + shade(at, body, 1, 2.5, 2, 0.35) + slab(at, body, 0, 5, '#side', '#base');
-    const rows = [Array(13).fill(1), [1.5, ...Array(11).fill(1), 1.5], [1.75, ...Array(10).fill(1), 2.25 - 1], [2.1, ...Array(9).fill(1), 1.9], [1.2, 1.2, 1.2, 5.4, 1.2, 1.2, 1.6]];
-    rows.forEach((row, r) => {
-      const unit = 166 / row.reduce((a, b) => a + b, 0);
-      let x = -83;
-      row.forEach((w) => {
-        const key = shift(round(w * unit - 1.7, 11.2, 2.4), x + (w * unit) / 2, -26.6 + r * 13.3);
-        s += path(hull([...at(key, 5), ...at(key, 7)]), 'capside') + path(flat(at(key, 7)), '#cap', rim);
-        x += w * unit;
-      });
-    });
+    const body = round(182, 75, 7.5);
+    const rise = (pts, lift) => at(pts).map(([x, y], i) => [x, y, 3.6 - pts[i][1] * 0.055 + lift]);
+    let s = shade(at, body, 4, 7, 4, 0.5) + shade(at, body, 1, 2.5, 2, 0.35);
+    s += path(hull([...at(body, 0.6), ...rise(body, 0)]), '#side') + path(flat(rise(body, 0)), '#alu', rim);
+    keys(177, 70, 1.9).forEach((k) => { s += path(hull([...rise(k, 0), ...rise(k, 0.9)]), 'capside') + path(flat(rise(k, 0.9)), '#cap', 'class="rim thin"'); });
     return s;
   };
 
+  // After a Magic Mouse: long and low, one unbroken white shell arching over a metal foot.
   const mouse = () => {
     const at = put(146, 56, 8);
-    const foot = round(46, 80, 22.9);
-    const dome = [];
-    for (let i = 0; i <= 12; i += 1) {
-      const t = i / 12;
-      const k = Math.sqrt(1 - t * t * 0.93);
-      dome.push(...at(shift(foot.map(([x, y]) => [x * k, y * k]), 0, t * 3), 2 + t * 17));
-    }
-    const crown = (k, z) => at(shift(foot.map(([x, y]) => [x * k, y * k]), 0, -2), z);
-    return shade(at, foot, 5, 8, 4, 0.55) + shade(at, foot, 1, 3, 2, 0.35) + path(hull(dome), '#mouse', rim)
-      + path(flat(crown(0.66, 18)), 'glow', 'filter="url(#b4)" opacity=".75"')
-      + path(flat(at(shift(round(3.4, 13, 1.7), 0, -20), 17.5)), 'well');
+    const [a, b] = [20.5, 40];
+    const rimline = Array.from({ length: 72 }, (_, i) => {
+      const [c, s] = [Math.cos((i * Math.PI) / 36), Math.sin((i * Math.PI) / 36)];
+      return [a * Math.sign(c) * Math.abs(c) ** (2 / 2.7), b * Math.sign(s) * Math.abs(s) ** (2 / 2.7)];
+    });
+    const lift = ([x, y], k) => {
+      const arch = Math.max(0, 1 - (y / b) ** 2);
+      return 2.2 + 5 * arch + (12 * arch ** 0.6 - 5 * arch) * (1 - k * k);
+    };
+    const shell = [];
+    for (let k = 0; k <= 10; k += 1) rimline.forEach((p) => { const q = [p[0] * (k / 10), p[1]]; shell.push(...at([q], lift(q, k / 10))); });
+    const foot = rimline.map(([x, y]) => [x * 0.95, y * 0.97]);
+    const crown = (w, d, y) => { const pts = shift(round(w, d, w / 2.02), 0, y); return at(pts).map(([x, z], i) => [x, z, lift(pts[i], 0)]); };
+    return shade(at, rimline, 5, 8, 4, 0.5) + shade(at, rimline, 1, 3, 2, 0.4)
+      + path(hull([...at(foot, 0.4), ...shell]), '#foot') + path(hull(shell), '#mouse', rim)
+      + path(flat(crown(17, 54, -8)), 'glow', 'filter="url(#b4)" opacity=".8"');
   };
 
   const phone = () => {
@@ -159,38 +181,32 @@
     ${grad('top', 0.25, 1, [0, 't1'], [1, 't2'])}${grad('sheen', 1, 0.5, [0, 'glow', 0.75], [0.5, 'glow', 0], [1, 'glow', 0])}${grad('side', 0, 1, [0, 's1'], [1, 's2'])}
     ${grad('leg', 0, 1, [0, 's2'], [0.25, 's1', 0.9], [1, 's1', 0])}${grad('lid', 0, 1, [0, 'm1'], [1, 'm2'])}${grad('base', 0.3, 1, [0, 'm2'], [1, 'm1'])}
     ${grad('screen', 0.4, 1, [0, 'd1'], [1, 'd2'])}${grad('glare', 1, 0.6, [0, 'glow', 0.4], [0.42, 'glow', 0.06], [0.43, 'glow', 0], [1, 'glow', 0])}
-    ${grad('cap', 0, 1, [0, 'm1'], [1, 'glow'])}${grad('mouse', 0.5, 1, [0, 'glow'], [0.55, 'm1'], [1, 's1'])}${grad('frame', 1, 0, [0, 'f1'], [0.5, 'f2'], [1, 'f1'])}${grad('bezel', 1, 1, [0, 'f3'], [0.5, 'f1'], [1, 'f3'])}</defs>`;
-  const BOX = [-300, -240, 600, 460];
+    ${grad('cap', 0, 1, [0, 'capc'], [1, 'glow'])}${grad('alu', 0.2, 1, [0, 'd1'], [1, 'm2'])}${grad('foot', 1, 0, [0, 's2'], [0.5, 's1'], [1, 's2'])}${grad('mouse', 0.5, 1, [0, 'glow'], [0.6, 'm1'], [1, 'm2'])}${grad('frame', 1, 0, [0, 'f1'], [0.5, 'f2'], [1, 'f1'])}${grad('bezel', 1, 1, [0, 'f3'], [0.5, 'f1'], [1, 'f3'])}</defs>`;
+  const BOX = [-300, -250, 600, 470];
   const svg = (name, inner) => `<svg class="${name}" viewBox="${BOX.join(' ')}" aria-hidden="true">${DEFS}${inner}</svg>`;
 
   // ---------- Styles. "u" is a millimetre on the desk, "p" a point on the phone's screen. ----------
   const DARK = `
     --t1: #2c3233; --t2: #222829; --s1: #1b2021; --s2: #14191a; --m1: #3c4445; --m2: #323939; --d1: #262c2d; --d2: #1d2223;
     --well: #252b2c; --capside: #23292a; --capc: #3a4243; --pad: #384041; --win: #343c3d; --win2: #3f4849; --ink: #4e5859; --ink2: #5f6a6b;
-    --glow: #566162; --shade: #000; --rim: rgba(255, 255, 255, .13); --f1: #3a4143; --f2: #707a7c; --f3: #8b9597;
-    --screenbg: #0f1415; --text: #eef2f2; --text2: #94a1a2; --teal: #3ccfe4; --card: #1a2021; --edge: rgba(255, 255, 255, .1); --fill: #2a3132; --btn: #eef2f2; --onbtn: #0f1617; --ring: #3ccfe4;`;
+    --glow: #566162; --shade: #000; --rim: rgba(255, 255, 255, .13); --f1: #020303; --f2: #1c2123; --f3: #596467; --bez: #141819; --bar: rgba(255, 255, 255, .1); --keywell: #171b1c; --key: #262c2d;
+    --screenbg: #0f1415; --text: #eef2f2; --text2: #94a1a2; --teal: #3ccfe4; --card: #1a2021; --edge: rgba(255, 255, 255, .1); --fill: #2a3132; --btn: #eef2f2; --onbtn: #0f1617;`;
   const CSS = `
   :host { display: block; container-type: inline-size;
     --t1: #f4f6f6; --t2: #e2e7e7; --s1: #d8dede; --s2: #c4cccd; --m1: #f1f3f3; --m2: #dde2e3; --d1: #cfd6d7; --d2: #bfc8c9;
-    --well: #cdd4d5; --capside: #c3cbcc; --capc: #e9eded; --pad: #e4e9e9; --win: #e6eaeb; --win2: #d8dfdf; --ink: #c3cccd; --ink2: #aeb9ba;
-    --glow: #fff; --shade: #5f7072; --rim: rgba(255, 255, 255, .85); --f1: #545c5e; --f2: #a9b2b4; --f3: #c9d0d1; --black: #060809;
-    --screenbg: #fff; --text: #0f1617; --text2: #69777a; --teal: #00788a; --card: #fff; --edge: rgba(15, 40, 44, .11); --fill: #dfe6e7; --btn: #141b1c; --onbtn: #fff; --ring: #00a7c1; }
+    --well: #cdd4d5; --capside: #c3cbcc; --capc: #f1f4f4; --pad: #e4e9e9; --win: #e6eaeb; --win2: #d8dfdf; --ink: #c3cccd; --ink2: #aeb9ba;
+    --glow: #fff; --shade: #5f7072; --rim: rgba(255, 255, 255, .85); --f1: #08090a; --f2: #2a2f31; --f3: #3b4244; --bez: #939ea0; --bar: rgba(255, 255, 255, .42); --keywell: #a9b3b5; --key: #bcc5c7; --black: #060809;
+    --screenbg: #fff; --text: #0f1617; --text2: #69777a; --teal: #00788a; --card: #fff; --edge: rgba(15, 40, 44, .11); --fill: #dfe6e7; --btn: #141b1c; --onbtn: #fff; }
   @media (prefers-color-scheme: dark) { :host(:not([theme="light"])) { ${DARK} } }
   :host([theme="dark"]) { ${DARK} }
-  .room { --wide: 488; --at: 0; --u: min(calc(100cqw / var(--wide)), max(calc(96svh / 400), 1.75px)); position: relative; height: 400u; overflow: hidden;
+  .room { --wide: 488; --at: 0; --u: min(calc(100cqw / var(--wide)), max(calc(96svh / 412), 1.75px)); position: relative; height: 412u; overflow: hidden;
     -webkit-mask: linear-gradient(#000 calc(100% - 40u), transparent); mask: linear-gradient(#000 calc(100% - 40u), transparent); }
-  .desk { position: absolute; left: calc(50% - var(--at) * var(--u)); top: 220u; width: 0; height: 0; }
+  .desk { position: absolute; left: calc(50% - var(--at) * var(--u)); top: 232u; width: 0; height: 0; }
   svg { position: absolute; left: ${BOX[0]}u; top: ${BOX[1]}u; width: ${BOX[2]}u; height: ${BOX[3]}u; }
   .things { transform: translateZ(0); }
   .rim { stroke: var(--rim); stroke-width: .55; stroke-linejoin: round; }
+  .thin { stroke-width: .3; }
   .on { position: absolute; left: 0; top: 0; transform-origin: 0 0; --eye: perspective(${FAR}u) rotateX(${TILT}deg) rotateZ(${TURN}deg); }
-  /* what's said around the desk, drawn in to the phone */
-  .air { width: ${TABLE.w}u; height: ${TABLE.d}u; border-radius: ${TABLE.r}u; overflow: hidden; transform: var(--eye) translate3d(${-TABLE.w / 2}u, ${TABLE.y - TABLE.d / 2}u, 0); }
-  .air i { position: absolute; left: ${TABLE.w / 2 + PHONE.x - 210}u; top: ${TABLE.d / 2 - TABLE.y + PHONE.y - 210}u; width: 420u; height: 420u; border-radius: 50%; opacity: 0;
-    background: radial-gradient(closest-side, transparent 90%, var(--ring) 96.5%, transparent 100%); animation: in 5.4s cubic-bezier(.3, .1, .5, 1) infinite; }
-  .air i:nth-child(2) { animation-delay: -1.8s; } .air i:nth-child(3) { animation-delay: -3.6s; }
-  @keyframes in { 0% { transform: scale(1.15); opacity: 0; } 40% { opacity: .2; } 80% { opacity: .4; } 100% { transform: scale(.3); opacity: 0; } }
-
   .screen { --p: calc(${(PHONE.w - PHONE.edge * 2) / 390} * var(--u)); width: 390p; height: ${(PHONE.d - PHONE.edge * 2) / ((PHONE.w - PHONE.edge * 2) / 390)}p; border: 7p solid #060809; border-radius: 59p; overflow: hidden; background: var(--screenbg); color: var(--text);
     transform: var(--eye) translate3d(${PHONE.x}u, ${PHONE.y}u, ${PHONE.h}u) rotateZ(${PHONE.turn}deg) translate(-50%, -50%); font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
   .bar { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 19p 32p 0 48p; font-size: 17p; font-weight: 600; }
@@ -219,13 +235,14 @@
   /* Narrow: come in closer, on the phone. */
   @container (max-width: 900px) { .room { --wide: 330; --at: 20; } }
   @container (max-width: 560px) { .room { --wide: 196; --at: 36; } }
+  /* whole: always all of the desk, as large as the width allows */
+  :host([whole]) .room { --at: 16; --u: calc(100cqw / 560); }
   :host(:not([running])) * { animation-play-state: paused !important; }
-  @media (prefers-reduced-motion: reduce) { .air i { animation: none; opacity: .3; transform: scale(.62); } .air i:nth-child(2) { transform: scale(.84); } .air i:nth-child(3) { transform: scale(1.06); } .wave i { animation: none !important; transform: scaleY(var(--s)); } }
+  @media (prefers-reduced-motion: reduce) { .wave i { animation: none !important; transform: scaleY(var(--s)); } }
   `.replace(/(-?[\d.]+)([up])(?=[\s;,)])/g, 'calc($1 * var(--$2))');
 
   const wave = Array.from({ length: 26 }, (_, i) => `<i style="--s:${(0.22 + 0.74 * Math.abs(Math.sin(i * 1.9) * Math.sin((Math.PI * (i + 1)) / 27))).toFixed(2)};--t:${380 + ((i * 137) % 330)}ms"></i>`).join('');
-  const HTML = `<style>${CSS}</style><div class="room"><div class="desk">${svg('table', table())}
-    <div class="on air"><i></i><i></i><i></i></div>${svg('things', laptop() + keyboard() + mouse() + phone())}
+  const HTML = `<style>${CSS}</style><div class="room"><div class="desk">${svg('table', table())}${svg('things', laptop() + keyboard() + mouse() + phone())}
     <div class="on screen"><div class="said"><div></div></div><div class="bar"><b>9:42</b><i></i></div><div class="isle"></div>
     <div class="dock"><p class="now">Listening \u00b7 0:00</p><div class="wave">${wave}</div><div class="stop">Stop</div></div><div class="home"></div></div></div></div>`;
 
@@ -243,12 +260,13 @@
       try { this.lines = JSON.parse(this.getAttribute('lines')) || LINES; } catch (e) { this.lines = LINES; }
       this.sec = 0;
       this.resume = [];
-      this.watch = new IntersectionObserver(([e]) => this.run(e.isIntersecting));
+      this.watch = new IntersectionObserver(([e]) => { if (this.still) this.follow(); else this.run(e.isIntersecting); });
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
         this.lines.slice(0, 5).forEach((l) => { this.say(l).forEach((w) => { w.className = 'is-in is-sure'; }); });
         this.tick(24);
         this.follow();
         this.still = true;
+        this.watch.observe(this);
         return;
       }
       this.watch.observe(this);
@@ -294,7 +312,7 @@
     follow() {
       const last = this.page.lastElementChild;
       const over = this.page.offsetTop + last.offsetTop + last.offsetHeight - this.hole.clientHeight;
-      this.page.style.transform = `translateY(${(-100 * Math.max(0, over)) / this.page.offsetHeight}%)`;
+      this.page.style.transform = `translateY(${(-100 * Math.max(0, over)) / (this.page.offsetHeight || 1)}%)`;
     }
 
     async talk() {
