@@ -35,23 +35,21 @@ if (hello) {
   const title = document.getElementById('helloTitle');
   const phone = document.getElementById('helloPhone');
   const veil = document.getElementById('veil');
-  const wordsFirst = !!hello.querySelector('.hello__first');
   const clamp = (n) => Math.min(Math.max(n, 0), 1);
   let queued = false;
   const paint = () => {
     queued = false;
     const y = window.scrollY;
+    title.style.setProperty('--gone', clamp(y / (title.offsetHeight * 0.45)).toFixed(3));
+    hello.classList.toggle('is-scrolled', y > 8);
+    if (!veil) return;
     const box = phone.getBoundingClientRect();
     const from = Math.max(0, box.top + y - window.innerHeight); // where the phone first shows
     const hidden = box.bottom + y + 24 - window.innerHeight;
-    title.style.setProperty('--gone', clamp(y / (title.offsetHeight * 0.45)).toFixed(3));
-    // With the words first, only a sliver of the phone shows until you scroll, and it stays sharp.
-    const sliver = wordsFirst ? 0.16 : 0;
-    const showing = clamp(((window.innerHeight - box.top) / window.innerHeight - sliver) / 0.3);
+    const showing = clamp((window.innerHeight - box.top) / (window.innerHeight * 0.3));
     const left = hidden > from ? showing * clamp(1 - (y - from) / (hidden - from)) : 0;
     veil.style.setProperty('--veil', left.toFixed(3));
     veil.hidden = left === 0;
-    hello.classList.toggle('is-scrolled', y > 8);
   };
   const queue = () => {
     if (queued) return;
@@ -89,6 +87,8 @@ if (drift) {
   const STEPS = 110;
   const LIFE = { draw: 0.3, land: 1.8, leave: 4.4, gone: 5.3, next: 5.8 }; // seconds
   const phoneEl = drift.parentElement.querySelector('.iph');
+  const track = phoneEl.closest('.hello__phone');
+  const pin = document.getElementById('held'); // version B: the phone holds still in here
   const NS = 'http://www.w3.org/2000/svg';
   const svg = drift.appendChild(document.createElementNS(NS, 'svg'));
   const between = (a, b) => a + Math.random() * (b - a);
@@ -119,11 +119,11 @@ if (drift) {
     // With the phone off to the right, there's less room on that side and text under the other.
     const aside = hello.classList.contains('hello--side') && box.left > box.w - box.right + 60;
     const gap = box.w - box.right;
-    box.over = Math.min(box.left, gap) < (aside ? 150 : 200);
+    box.over = pin ? window.matchMedia('(max-width: 980px)').matches : Math.min(box.left, gap) < (aside ? 150 : 200);
     const edge = Math.max(box.w < 720 ? 20 : 40, (box.w - 1160) / 2);
     box.edge = aside ? { '-1': Math.max(40, box.left - 360), 1: Math.max(24, gap - 230) } : { '-1': edge, 1: edge };
-    arrows.forEach((a, i) => { a.down = aside ? [0.12, 0.06, Math.max(0.4, 0.12 + 200 / box.h), 0.46][i] : a.y + (hello.querySelector('.hello__first') ? 0.11 : 0); });
-    drift.parentElement.classList.toggle('is-over', box.over);
+    arrows.forEach((a, i) => { a.down = aside ? [0.12, 0.06, Math.max(0.4, 0.12 + 200 / box.h), 0.46][i] : a.y + (pin ? 0.11 : 0); });
+    track.classList.toggle('is-over', box.over);
     arrows.forEach(place);
   };
 
@@ -136,12 +136,12 @@ if (drift) {
     const edge = box.edge[a.side];
     const room = box.over ? box.w / 2 - edge - 12 : (a.side < 0 ? box.left : box.w - box.right) - edge;
     a.room = room;
-    a.words.style.maxWidth = `${box.over ? Math.min(150, room) : Math.min(200, room * 0.72)}px`;
+    a.words.style.maxWidth = `${box.over ? Math.min(pin ? 200 : 150, room) : Math.min(200, room * 0.72)}px`;
     const w = a.words.offsetWidth;
     const h = a.words.offsetHeight;
     const out = edge + (box.over ? 0 : room * a.inset * 0.6);
     const x = a.side < 0 ? out : box.w - out - w;
-    const y = box.over ? -148 + (a.side > 0 ? 8 : 0) : box.h * a.down;
+    const y = box.over ? (pin ? -124 : -148) + (a.side > 0 ? 8 : 0) : box.h * a.down;
     a.words.style.transform = `translate(${x}px, ${y}px)`;
     if (box.over) {
       a.from = [x + w * (a.side < 0 ? 0.28 : 0.72), y + h + 8];
@@ -183,7 +183,9 @@ if (drift) {
     const n = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
     const along = [(p1[0] - p0[0]) / n, (p1[1] - p0[1]) / n];
     const up = [along[1], -along[0]].map((v) => v * -a.side * loop.over);
-    const r = Math.min(Math.max(far * 0.115, 12), box.over ? 15 : 34) * loop.size * (1 + 0.13 * Math.sin(t * 2.6 + phase));
+    let r = Math.min(Math.max(far * 0.115, 12), box.over ? 15 : 34) * loop.size * (1 + 0.13 * Math.sin(t * 2.6 + phase));
+    // Held still, a loop that ran up into its own words would stay there, so it keeps below them.
+    if (pin && up[1] < -0.2) r = Math.min(r, Math.max(7, (Math.min(p0[1], p1[1]) - ay + 4) / (2 * -up[1])));
     const pts = [];
     const run = [0];
     for (let i = 0; i <= STEPS; i++) {
@@ -217,15 +219,16 @@ if (drift) {
 
   measure();
   arrows.forEach(vary);
-  // With the words first, there are no arrows until you scroll, and then the scroll draws them:
-  // each is drawn as the phone comes up, stays put when you stop, and goes back as you go back.
-  const held = !!hello.querySelector('.hello__first');
-  if (held) {
+  // Once the phone is pinned, the scroll draws the arrows, one after the other: each stays put when
+  // you stop, and goes back as you go back.
+  if (pin) {
     let frame = 0;
     const aim = (i) => {
-      const up = (window.innerHeight - phoneEl.getBoundingClientRect().top) / window.innerHeight;
-      const from = (box.over ? 0.2 : 0.3) + i * 0.085;
-      return unit((up - from) / 0.36) * (LIFE.land + 1.4);
+      const past = (parseFloat(getComputedStyle(pin).top) || 0) - track.getBoundingClientRect().top;
+      const lead = box.over ? 150 : 0; // above the phone, the last of the words has to pass first
+      const all = Math.max(1, track.offsetHeight - pin.offsetHeight - lead);
+      const [from, step, long] = box.over ? [0.03, 0.4, 0.46] : [0.03, 0.19, 0.28];
+      return unit(((past - lead) / all - from - i * step) / long) * (LIFE.land + 1.4);
     };
     const follow = (jump) => {
       frame = 0;

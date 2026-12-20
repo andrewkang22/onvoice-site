@@ -24,7 +24,7 @@
 
   // ---------- The camera. Millimetres on the desk: x right, y towards you, z up. ----------
   const TILT = 47;
-  const TURN = -7;
+  const TURN = -12;
   const FAR = 900;
   const rad = (d) => (d * Math.PI) / 180;
   const [ct, st, cz, sz] = [Math.cos(rad(TILT)), Math.sin(rad(TILT)), Math.cos(rad(TURN)), Math.sin(rad(TURN))];
@@ -182,7 +182,7 @@
     ${grad('leg', 0, 1, [0, 's2'], [0.25, 's1', 0.9], [1, 's1', 0])}${grad('lid', 0, 1, [0, 'm1'], [1, 'm2'])}${grad('base', 0.3, 1, [0, 'm2'], [1, 'm1'])}
     ${grad('screen', 0.4, 1, [0, 'd1'], [1, 'd2'])}${grad('glare', 1, 0.6, [0, 'glow', 0.4], [0.42, 'glow', 0.06], [0.43, 'glow', 0], [1, 'glow', 0])}
     ${grad('cap', 0, 1, [0, 'capc'], [1, 'glow'])}${grad('alu', 0.2, 1, [0, 'd1'], [1, 'm2'])}${grad('foot', 1, 0, [0, 's2'], [0.5, 's1'], [1, 's2'])}${grad('mouse', 0.5, 1, [0, 'glow'], [0.6, 'm1'], [1, 'm2'])}${grad('frame', 1, 0, [0, 'f1'], [0.5, 'f2'], [1, 'f1'])}${grad('bezel', 1, 1, [0, 'f3'], [0.5, 'f1'], [1, 'f3'])}</defs>`;
-  const BOX = [-300, -250, 600, 470];
+  const BOX = [-310, -260, 620, 490];
   const svg = (name, inner) => `<svg class="${name}" viewBox="${BOX.join(' ')}" aria-hidden="true">${DEFS}${inner}</svg>`;
 
   // ---------- Styles. "u" is a millimetre on the desk, "p" a point on the phone's screen. ----------
@@ -199,16 +199,20 @@
     --screenbg: #fff; --text: #0f1617; --text2: #69777a; --teal: #00788a; --card: #fff; --edge: rgba(15, 40, 44, .11); --fill: #dfe6e7; --btn: #141b1c; --onbtn: #fff; }
   @media (prefers-color-scheme: dark) { :host(:not([theme="light"])) { ${DARK} } }
   :host([theme="dark"]) { ${DARK} }
-  .room { --wide: 488; --at: 0; --u: min(calc(100cqw / var(--wide)), max(calc(96svh / 412), 1.75px)); position: relative; height: 412u; overflow: hidden;
+  .room { --wide: 488; --at: 0; --u: min(calc(100cqw / var(--wide)), max(calc(96svh / 424), 1.75px)); position: relative; height: 424u; overflow: hidden;
     -webkit-mask: linear-gradient(#000 calc(100% - 40u), transparent); mask: linear-gradient(#000 calc(100% - 40u), transparent); }
-  .desk { position: absolute; left: calc(50% - var(--at) * var(--u)); top: 232u; width: 0; height: 0; }
+  .desk { position: absolute; left: calc(50% - var(--at) * var(--u)); top: 238u; width: 0; height: 0; }
   svg { position: absolute; left: ${BOX[0]}u; top: ${BOX[1]}u; width: ${BOX[2]}u; height: ${BOX[3]}u; }
-  .things { transform: translateZ(0); }
+  /* --desk-fade and --phone-fade, set on the element, let the page behind show through */
+  .grays, .phone { position: absolute; left: 0; top: 0; }
+  .grays { opacity: var(--desk-fade, 1); }
+  .phone { opacity: var(--phone-fade, 1); }
   .rim { stroke: var(--rim); stroke-width: .55; stroke-linejoin: round; }
   .thin { stroke-width: .3; }
   .on { position: absolute; left: 0; top: 0; transform-origin: 0 0; --eye: perspective(${FAR}u) rotateX(${TILT}deg) rotateZ(${TURN}deg); }
-  .screen { --p: calc(${(PHONE.w - PHONE.edge * 2) / 390} * var(--u)); width: 390p; height: ${(PHONE.d - PHONE.edge * 2) / ((PHONE.w - PHONE.edge * 2) / 390)}p; border: 7p solid #060809; border-radius: 59p; overflow: hidden; background: var(--screenbg); color: var(--text);
-    transform: var(--eye) translate3d(${PHONE.x}u, ${PHONE.y}u, ${PHONE.h}u) rotateZ(${PHONE.turn}deg) translate(-50%, -50%); font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  /* drawn at twice its size and halved by the camera, so its small type stays sharp */
+  .screen { will-change: transform; --p: calc(2 * ${(PHONE.w - PHONE.edge * 2) / 390} * var(--u)); width: 390p; height: ${(PHONE.d - PHONE.edge * 2) / ((PHONE.w - PHONE.edge * 2) / 390)}p; border: 7p solid #060809; border-radius: 59p; overflow: hidden; background: var(--screenbg); color: var(--text);
+    transform: var(--eye) translate3d(${PHONE.x}u, ${PHONE.y}u, ${PHONE.h}u) rotateZ(${PHONE.turn}deg) scale(.5) translate(-50%, -50%); font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
   .bar { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 19p 32p 0 48p; font-size: 17p; font-weight: 600; }
   .bar i { width: 27p; height: 13p; border-radius: 4p; background: currentColor; }
   .isle { position: absolute; left: 50%; top: 12p; width: 122p; height: 35p; margin-left: -61p; border-radius: 18p; background: #000; }
@@ -242,9 +246,9 @@
   `.replace(/(-?[\d.]+)([up])(?=[\s;,)])/g, 'calc($1 * var(--$2))');
 
   const wave = Array.from({ length: 26 }, (_, i) => `<i style="--s:${(0.22 + 0.74 * Math.abs(Math.sin(i * 1.9) * Math.sin((Math.PI * (i + 1)) / 27))).toFixed(2)};--t:${380 + ((i * 137) % 330)}ms"></i>`).join('');
-  const HTML = `<style>${CSS}</style><div class="room"><div class="desk">${svg('table', table())}${svg('things', laptop() + keyboard() + mouse() + phone())}
-    <div class="on screen"><div class="said"><div></div></div><div class="bar"><b>9:42</b><i></i></div><div class="isle"></div>
-    <div class="dock"><p class="now">Listening \u00b7 0:00</p><div class="wave">${wave}</div><div class="stop">Stop</div></div><div class="home"></div></div></div></div>`;
+  const HTML = `<style>${CSS}</style><div class="room"><div class="desk"><div class="grays">${svg('table', table())}${svg('things', laptop() + keyboard() + mouse())}</div>
+    <div class="phone">${svg('body', phone())}<div class="on screen"><div class="said"><div></div></div><div class="bar"><b>9:42</b><i></i></div><div class="isle"></div>
+    <div class="dock"><p class="now">Listening \u00b7 0:00</p><div class="wave">${wave}</div><div class="stop">Stop</div></div><div class="home"></div></div></div></div></div>`;
 
   class OnvoiceDesk extends HTMLElement {
     connectedCallback() {
