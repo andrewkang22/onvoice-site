@@ -647,15 +647,17 @@ html.home {
   white-space: nowrap;
 }
 
-/* The greeting, in the app's two voices and its proportions: 34 over 40. Its first line is
-   centered on the pill, so the two read as one row. */
+/* The greeting, set exactly as the app sets "Good evening, / Alex" (HomePage.tsx): one ink,
+   Geist Serif 34 over 40 at -0.7, then the short italic line at 40 over 46. --h is the 34, and
+   the rest follows from it. Its first line is centered on the pill, so the two read as one row. */
 .hello__title {
-  --h: clamp(44px, 6.1vw, 88px);
-  --lh: calc(var(--h) * 1.14);
+  --h: clamp(30px, 4.55vw, 66px);
+  --lh: calc(var(--h) * 40 / 34);
   padding-top: calc(66px - var(--lh) / 2);
   font-size: var(--h);
   line-height: var(--lh);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.0206em;
+  color: var(--ink);
   opacity: calc(1 - var(--gone, 0));
 }
 
@@ -666,13 +668,8 @@ html.home {
 }
 
 .hello__title em {
-  font-size: 1.176em;
-  line-height: 1.06;
-  letter-spacing: -0.015em;
-}
-
-.hello__wake {
-  color: var(--teal-ink);
+  font-size: calc(var(--h) * 40 / 34);
+  line-height: calc(var(--h) * 46 / 34);
 }
 
 /* Sized to fit whole under the pill, so it starts cut off below the greeting and can still be
@@ -950,7 +947,21 @@ html.home .close__lede {
   max-width: 30em;
 }
 
+/* Below this the greeting's long first line needs the whole row, so the pill goes above it. */
 @media (max-width: 980px) {
+  .hello__title {
+    --h: 60px;
+    padding-top: 112px;
+  }
+
+  .nav--pill .nav__row {
+    padding-top: 24px;
+  }
+
+  .nav--pill.is-stuck .nav__row {
+    transform: translateY(-10px);
+  }
+
   .pair {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -988,7 +999,7 @@ html.home .close__lede {
   }
 
   .hello__title {
-    --h: clamp(25px, 8vw, 52px);
+    --h: clamp(25px, 8.2vw, 60px);
     padding-top: 80px;
   }
 
