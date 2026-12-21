@@ -16,8 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=2026122104">
-<link rel="stylesheet" href="/phone.css?v=2026122104">
+<link rel="stylesheet" href="/styles.css?v=2026122105">
+<link rel="stylesheet" href="/phone.css?v=2026122105">
 </head>
 <body>
 
@@ -67,11 +67,13 @@
       </div>
     </div>
     <div class="hello__phone" id="helloPhone">
-      <!-- Stays put on screen while the page scrolls on, and the arrows come out around it. -->
+      <!-- On wide screens the hero's desk scene comes down here as the page scrolls (main.js), and
+           holds still on this spot, seen from straight above, while the arrows come out around it.
+           The spot is only a size and a place: nothing is drawn in it. -->
       <div class="held" id="held">
         <div class="drift" id="drift" aria-hidden="true"></div>
-        <a class="peek" href="#helloPhone">See it in action<svg viewBox="0 0 26 16" aria-hidden="true"><path d="M2 8h21M17 2.5 23 8l-6 5.5"/></svg></a>
-        <div class="iph" data-scene="hero" data-on-scroll role="img" aria-label="Onvoice on an iPhone, recording. Someone says Priya wants the deck before Thursday’s call, and you say: Hey Onvoice, that one’s for Josh. Onvoice takes it off your list for Josh, answers when Priya can start, and keeps listening."></div>
+        <div class="iph spot" aria-hidden="true"></div>
+        <p class="held__note" id="heldNote">Onvoice keeps listening with the screen off, even when your phone is locked.</p>
       </div>
     </div>
   </section>
@@ -158,8 +160,8 @@
   </div>
 </footer>
 
-<script src="/phone.js?v=2026122104" defer></script>
-<script src="/desk.js?v=2026122104" defer></script>
-<script src="/main.js?v=2026122104" defer></script>
+<script src="/phone.js?v=2026122105" defer></script>
+<script src="/desk.js?v=2026122105" defer></script>
+<script src="/main.js?v=2026122105" defer></script>
 </body>
 </html>

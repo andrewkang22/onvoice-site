@@ -959,7 +959,43 @@ html.home {
 }
 
 .is-lift .hello {
-  overflow-x: clip; /* the scene grows past the sides as the camera comes in */
+  overflow: clip; /* the scene grows past the sides as the camera comes in, and stays in the hero */
+}
+
+/* The spot the desk's phone comes down onto: a phone's size and place, with nothing drawn in it,
+   sized to leave room for the line under it. Without the camera move (narrow screens, or less
+   motion asked for) there's nothing to come down, so the spot and its arrows aren't shown. */
+html:not(.is-lift) .hello__first + .hello__phone {
+  display: none;
+}
+
+.spot {
+  visibility: hidden;
+}
+
+.is-lift .hello .held .spot {
+  --w: clamp(220px, calc((100svh - 210px) * 0.4744), 430px);
+}
+
+.held__note {
+  max-width: 440px;
+  margin: 20px auto 0;
+  padding: 0 var(--gutter);
+  font-family: var(--serif-italic);
+  font-style: italic;
+  font-size: 24px;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s, transform 0.5s var(--ease);
+}
+
+.held__note.is-on {
+  opacity: 1;
+  transform: none;
 }
 
 /* The words make way as the scene comes forward. */

@@ -80,13 +80,13 @@ if (hello) {
 }
 
 // ---------- Home: the camera moves over the desk, down onto the phone ----------
-// On wide screens the hero's desk scene is the way in to the phone below. As the page scrolls, the
-// whole scene drops down into the middle of the frame and grows, staying in view, while the camera
-// swings up over the desk until it looks straight down on the phone. By then the phone sits exactly
-// where the next section holds its phone still, and that phone takes over, so the page goes on as
-// before. Measured once at rest; until the phone below is held still, the page and it move together.
+// On wide screens, as the page scrolls, the hero's whole desk scene drops down into the middle of
+// the frame and grows, staying in view, while the camera swings up over the desk until it looks
+// straight down on the phone. The phone lands on the spot held still below the hero, and the scene
+// stays there while the arrows bring in what's said around it; then it fades as the page goes on.
+// Measured once at rest; until the spot is held still, the page and it move together.
 const liftDesk = document.querySelector('.desk--hero');
-const liftPhone = document.querySelector('#held .iph');
+const liftPhone = document.querySelector('#held .spot');
 if (hello && liftDesk && liftPhone && !reduceMotion) {
   const held = document.getElementById('held');
   const track = document.getElementById('helloPhone');
@@ -108,7 +108,6 @@ if (hello && liftDesk && liftPhone && !reduceMotion) {
     liftDesk.style.removeProperty('--phone-fade');
     hello.style.removeProperty('--lift');
     liftDesk.removeAttribute('lifting');
-    liftPhone.style.opacity = '';
     if (liftDesk.aim) liftDesk.aim(TILT, TURN);
   };
 
@@ -131,15 +130,18 @@ if (hello && liftDesk && liftPhone && !reduceMotion) {
     lift.ax = now.left + now.width / 2 - box.left;
     lift.ay = now.top + now.height / 2 - box.top;
     lift.from = [now.left + now.width / 2, now.top + now.height / 2 + y]; // on the page
-    // Where the phone below is held still, and how far the page goes before then.
-    const glass = liftPhone.querySelector('.iph__screen') || liftPhone;
-    const g = glass.getBoundingClientRect();
-    const trackTop = track.getBoundingClientRect().top + y;
+    // Where the spot is held still, how far the page goes before then, and how long it's held.
+    // The spot is a phone's size; the scene's screen is matched to the glass in it.
+    const g = liftPhone.getBoundingClientRect();
+    const trackBox = track.getBoundingClientRect();
+    const trackTop = trackBox.top + y;
     const stick = parseFloat(getComputedStyle(held).top) || 0;
     lift.far = trackTop - stick;
-    if (lift.far < 40) return;
+    lift.hold = Math.max(0, trackBox.height - held.getBoundingClientRect().height);
+    lift.leave = window.innerHeight * 0.35;
+    if (lift.far < 40 || !g.width) return;
     lift.to = [g.left + g.width / 2, stick + (g.top - held.getBoundingClientRect().top) + g.height / 2]; // on screen
-    lift.grow = g.width / top.width;
+    lift.grow = (g.width * 402) / 426 / top.width;
     liftDesk.style.transformOrigin = `${lift.ax}px ${lift.ay}px`;
     // In the hero the scene is see-through behind the words; it comes up to full as it comes forward.
     const css = getComputedStyle(liftDesk);
@@ -162,9 +164,11 @@ if (hello && liftDesk && liftPhone && !reduceMotion) {
       lift.drawn = c;
       liftDesk.aim(TILT * (1 - c), TURN + (UPRIGHT - TURN) * c, c > 0 && c < 1);
     }
-    // Where the phone is wanted on screen, and where the page alone would have put it.
+    // Where the phone is wanted on screen, and where the page alone would have put it. Once the
+    // spot is let go, the scene goes up with the page.
+    const gone = Math.max(0, y - lift.far - lift.hold);
     const x = lift.from[0] + (lift.to[0] - lift.from[0]) * e;
-    const wantY = (lift.from[1]) + (lift.to[1] - lift.from[1]) * e;
+    const wantY = lift.from[1] + (lift.to[1] - lift.from[1]) * e - gone;
     const dx = x - lift.from[0];
     const dy = wantY - (lift.from[1] - y);
     const grow = 1 + (lift.grow - 1) * e;
@@ -174,11 +178,10 @@ if (hello && liftDesk && liftPhone && !reduceMotion) {
     liftDesk.style.setProperty('--phone-fade', (lift.phone + (1 - lift.phone) * e).toFixed(3));
     hello.style.setProperty('--lift', e.toFixed(3));
     liftDesk.toggleAttribute('lifting', t > 0);
-    // At the end the phone below is in the same place, and takes over.
-    const over = smooth(unit((t - 0.9) / 0.1));
-    liftPhone.style.opacity = over.toFixed(3);
-    liftDesk.style.opacity = (1 - over).toFixed(3);
-    liftDesk.style.visibility = over >= 1 ? 'hidden' : '';
+    // As the page goes on, it fades.
+    const out = smooth(unit(gone / lift.leave));
+    liftDesk.style.opacity = out ? (1 - out).toFixed(3) : '';
+    liftDesk.style.visibility = out >= 1 ? 'hidden' : '';
   };
 
   const queue = () => {
@@ -198,13 +201,14 @@ if (hello && liftDesk && liftPhone && !reduceMotion) {
 // and is pulled in after; then the next words come, with a new path.
 const drift = document.getElementById('drift');
 if (drift) {
-  const ROOM = ['“Priya wants the deck before Thursday”', '“Let’s move it to the 15th”', '“Lunch Friday, at noon?”', '“Josh owns the release notes”'];
-  const YOU = ['“Hey Onvoice, that one’s for Josh”', '“Remind me at three to call Mom”', '“When did Priya say she could start?”', '“Make a doc of what we decided”'];
+  const ROOM = ['“Can we move the beta to the 15th?”', '“Lunch Friday, at noon?”', '“Josh, can you draft the release notes?”', '“I found two venues”'];
+  const YOU = ['“Hey Onvoice, put that on my calendar”', '“Remind me at three to call Mom”', '“Hey Onvoice, remind me Thursday”', '“Make a doc of what we decided”'];
   const STEPS = 110;
   const LIFE = { draw: 0.3, land: 1.8, leave: 4.4, gone: 5.3, next: 5.8 }; // seconds
   const phoneEl = drift.parentElement.querySelector('.iph');
   const track = phoneEl.closest('.hello__phone');
   const pin = document.getElementById('held'); // version B: the phone holds still in here
+  const note = document.getElementById('heldNote'); // said once the arrows are all in
   const NS = 'http://www.w3.org/2000/svg';
   const svg = drift.appendChild(document.createElementNS(NS, 'svg'));
   const between = (a, b) => a + Math.random() * (b - a);
@@ -356,6 +360,7 @@ if (drift) {
         a.words.classList.toggle('is-on', a.t > 0.02);
         draw(a);
       });
+      if (note) note.classList.toggle('is-on', arrows[arrows.length - 1].t > LIFE.land);
       if (moving) frame = requestAnimationFrame(() => follow());
     };
     const onMove = () => { if (reduceMotion) follow(true); else if (!frame) frame = requestAnimationFrame(() => follow()); };
