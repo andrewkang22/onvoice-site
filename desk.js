@@ -209,9 +209,10 @@
   /* drawn at twice its size and halved by the camera, so its small type stays sharp */
   .screen { will-change: transform; --p: calc(2 * ${(PHONE.w - PHONE.edge * 2) / 390} * var(--u)); width: 390p; height: ${(PHONE.d - PHONE.edge * 2) / ((PHONE.w - PHONE.edge * 2) / 390)}p; border: 7p solid #060809; border-radius: 59p; overflow: hidden; background: var(--screenbg); color: var(--text);
     transform: var(--eye) translate3d(${PHONE.x}u, ${PHONE.y}u, ${PHONE.h}u) rotateZ(${PHONE.turn}deg) scale(.5) translate(-50%, -50%); font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-  .bar { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 19p 32p 0 48p; font-size: 17p; font-weight: 600; }
+  .bar { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 19p 32p 0 48p; font-size: 17p; font-weight: 600; transition: color .5s; }
+  .bar b { transition: opacity .4s; }
   .bar i { width: 27p; height: 13p; border-radius: 4p; background: currentColor; }
-  .isle { position: absolute; left: 50%; top: 12p; width: 122p; height: 35p; margin-left: -61p; border-radius: 18p; background: #000; }
+  .isle { position: absolute; z-index: 2; left: 50%; top: 12p; width: 122p; height: 35p; margin-left: -61p; border-radius: 18p; background: #000; }
   .isle::after { content: ""; position: absolute; right: 13p; top: 13p; width: 9p; height: 9p; border-radius: 50%; background: #ff9f0a; }
   .said { position: absolute; inset: 66p 0 222p; overflow: hidden; -webkit-mask: linear-gradient(transparent, #000 70p); mask: linear-gradient(transparent, #000 70p); }
   .said div { position: absolute; inset: 56p 22p auto; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
@@ -230,7 +231,46 @@
   @keyframes wave { from { transform: scaleY(.16); } to { transform: scaleY(var(--s)); } }
   .stop { display: flex; justify-content: center; align-items: center; gap: 10p; height: 62p; margin: 0 14p; border-radius: 31p; background: var(--btn); color: var(--onbtn); font-size: 19p; font-weight: 600; }
   .stop::before { content: ""; width: 13p; height: 13p; border-radius: 3p; background: currentColor; }
-  .home { position: absolute; left: 50%; bottom: 10p; width: 138p; height: 5p; margin-left: -69p; border-radius: 3p; background: var(--text); }
+  .home { position: absolute; z-index: 2; left: 50%; bottom: 10p; width: 138p; height: 5p; margin-left: -69p; border-radius: 3p; background: var(--text); transition: background .5s, opacity .6s; }
+
+  /* Halfway through, the phone locks and its screen goes dark, as an iPhone's does with the always-on
+     display, and Onvoice goes on listening in a live activity. Then it wakes, with every word kept. */
+  .said, .dock { transition: opacity .45s, transform .7s cubic-bezier(.2, .7, .2, 1); }
+  .is-locked .said, .is-locked .dock { opacity: 0; transform: scale(.94); }
+  .is-locked .bar { color: #fff; }
+  .is-locked .bar b { opacity: 0; }
+  .is-locked .home { background: #fff; }
+  .is-dark .home { opacity: 0; }
+  .lock { position: absolute; z-index: 1; inset: 0; overflow: hidden; background: #000; color: #fff; opacity: 0; visibility: hidden; transform: scale(1.06);
+    transition: opacity .55s, transform .8s cubic-bezier(.2, .7, .2, 1), visibility 0s .8s; }
+  .is-locked .lock { opacity: 1; visibility: visible; transform: none; transition: opacity .55s, transform .8s cubic-bezier(.2, .7, .2, 1); }
+  .wall { position: absolute; inset: 0; background: linear-gradient(168deg, #0f4f5b 0%, #1d7c8b 42%, #7fb9bd 78%, #d3dfdc 100%); transition: opacity 1.2s ease; }
+  .is-dark .wall { opacity: .2; }
+  .date, .big { position: relative; margin: 0; text-align: center; font-weight: 600; transition: opacity 1.2s; }
+  .date { margin-top: 82p; font-size: 20p; line-height: 25p; opacity: .92; }
+  .big { font-size: 100p; line-height: 100p; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .is-dark .date, .is-dark .big { opacity: .78; }
+  .act { position: absolute; left: 12p; right: 12p; bottom: 118p; padding: 15p 17p 14p; border-radius: 26p; background: rgba(12, 18, 19, .58); transition: background 1.2s; }
+  .is-locked .act { animation: drop .75s cubic-bezier(.2, 1.1, .3, 1) .25s both; }
+  .is-dark .act { background: rgba(26, 32, 33, .82); }
+  @keyframes drop { from { opacity: 0; transform: translateY(-18p) scale(.96); } }
+  .top { display: flex; align-items: center; gap: 10p; font-size: 15p; }
+  .top b { flex: 1; font-weight: 600; }
+  .top span:last-child { display: flex; align-items: center; gap: 7p; color: rgba(255, 255, 255, .72); font-variant-numeric: tabular-nums; }
+  .top span:last-child::before { content: ""; width: 8p; height: 8p; border-radius: 50%; background: #3ccfe4; }
+  .app { position: relative; width: 30p; height: 30p; border-radius: 50%; background: #00788a; }
+  .app::before, .app::after { content: ""; position: absolute; top: 10p; width: 4.5p; height: 7p; border-radius: 3p; background: #fff; }
+  .app::before { left: 9.5p; }
+  .app::after { left: 16.5p; height: 5.5p; top: 11p; }
+  .heard { min-height: 58p; margin: 10p 0 0; font-size: 23p; line-height: 29p; font-weight: 600; letter-spacing: -.015em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .heard span { opacity: 0; transition: opacity .28s; }
+  .heard .is-in { opacity: 1; }
+  .act .wave { justify-content: flex-start; height: 26p; margin: 8p 0 0; gap: 4p; }
+  .act .wave i { width: 3.5p; height: 22p; background: #3ccfe4; }
+  .keys { position: absolute; left: 46p; right: 46p; bottom: 44p; display: flex; justify-content: space-between; transition: opacity .8s; }
+  .keys span { display: grid; place-items: center; width: 50p; height: 50p; border-radius: 50%; background: rgba(8, 30, 34, .34); }
+  .keys svg { width: 22p; height: 22p; fill: #fff; }
+  .is-dark .keys { opacity: 0; }
 
   /* Narrow: come in closer, on the phone. */
   @container (max-width: 560px) { .room { --wide: 290; --at: 84; } }
@@ -246,9 +286,16 @@
   `.replace(/(-?[\d.]+)([up])(?=[\s;,)])/g, 'calc($1 * var(--$2))');
 
   const wave = Array.from({ length: 26 }, (_, i) => `<i style="--s:${(0.22 + 0.74 * Math.abs(Math.sin(i * 1.9) * Math.sin((Math.PI * (i + 1)) / 27))).toFixed(2)};--t:${380 + ((i * 137) % 330)}ms"></i>`).join('');
+  // The Lock Screen's two buttons, as in phone.js.
+  const KEY = (d) => `<span><svg viewBox="0 0 512 512"><path d="${d}"/></svg></span>`;
+  const FLASH = 'M320 40Q326 38 334.5 38.5Q343 39 349 42Q355 45 414.5 104Q474 163 476 169Q488 195 463 221Q458 226 454 226Q452 226 441 216Q430 206 371 147Q312 87 302 76.5Q292 66 292 64Q292 60 298 54Q309 44 320 40ZM266 92Q268 91 269.5 91Q271 91 349 169Q427 247 427 249Q426 253 412 258Q393 265 365 267Q349 269 339 275Q334 278 234.5 377.5Q135 477 131 479Q127 481 121 483Q94 492 69 472Q52 458 43 445Q22 414 40 386Q43 381 141.5 282Q240 183 244 178Q250 167 250 160Q250 137 257 114Q263 94 266 92ZM234 276Q234 276 234 276Q227 272 219 274Q211 277 207 285Q203 293 207 301Q210 308 216 311Q226 316 235 310Q244 304 244 293Q244 281 234 276Z';
+  const CAMERA = 'M256 86Q298 86 306.5 86.5Q315 87 322 91Q329 95 334 100.5Q339 106 350 124Q364 146 367 148L370 150H406Q442 151 447 153Q471 161 478 185L480 191V294V397L478 403Q469 431 442 437Q437 438 256 438Q75 438 70 437Q43 431 34 403L32 397V294V191L34 185Q39 170 50.5 161Q62 152 76 150H83L84 144Q85 134 91 129L94 127L111 126Q127 126 131 128Q139 132 140 144Q140 148 140.5 149Q141 150 142 150Q147 148 161 125Q179 97 189 91Q194 89 199 87.5Q204 86 256 86ZM276 184Q260 181 246 183Q216 186 193.5 205.5Q171 225 163 255Q161 262 161 278Q161 294 163 302Q172 334 197.5 354Q223 374 256 374Q289 374 314.5 354Q340 334 349 302Q351 294 351 278Q351 257 344 241Q336 220 317.5 204.5Q299 189 276 184ZM243 215Q243 215 243 215Q258 212 274 217Q308 227 318 262Q323 279 318 295Q313 311 301 323Q293 331 285 335Q271 342 256 342Q241 342 227 335Q219 331 211 323Q199 311 194 295Q189 279 194 262Q204 224 243 215Z';
+  const LOCK = `<div class="lock"><div class="wall"></div><p class="date">Tuesday, March 10</p><p class="big">9:42</p>
+    <div class="act"><div class="top"><span class="app"></span><b>Onvoice</b><span class="ago">Listening \u00b7 0:00</span></div><p class="heard"></p><div class="wave">${wave.split('</i>').slice(0, 16).join('</i>')}</i></div></div>
+    <div class="keys">${KEY(FLASH)}${KEY(CAMERA)}</div></div>`;
   const HTML = `<style>${CSS}</style><div class="room"><div class="desk"><div class="grays">${svg('table', table())}${svg('things', laptop() + keyboard() + mouse())}</div>
     <div class="phone">${svg('body', phone())}<div class="on screen"><div class="said"><div></div></div><div class="bar"><b>9:42</b><i></i></div><div class="isle"></div>
-    <div class="dock"><p class="now">Listening \u00b7 0:00</p><div class="wave">${wave}</div><div class="stop">Stop</div></div><div class="home"></div></div></div></div></div>`;
+    <div class="dock"><p class="now">Listening \u00b7 0:00</p><div class="wave">${wave}</div><div class="stop">Stop</div></div>${LOCK}<div class="home"></div></div></div></div></div>`;
 
   class OnvoiceDesk extends HTMLElement {
     connectedCallback() {
@@ -256,11 +303,14 @@
       const root = this.attachShadow({ mode: 'open' });
       root.innerHTML = HTML.replace(/var\(--cap\)/g, 'var(--capc)');
       if (!this.hasAttribute('role')) this.setAttribute('role', 'img');
-      if (!this.hasAttribute('aria-label')) this.setAttribute('aria-label', 'An iPhone on a desk, beside a laptop, a keyboard and a mouse. Onvoice is recording on it, and what\u2019s said in the room appears on its screen line by line.');
+      if (!this.hasAttribute('aria-label')) this.setAttribute('aria-label', 'An iPhone on a desk, beside a laptop, a keyboard and a mouse. Onvoice is recording on it, and what\u2019s said in the room appears on its screen line by line. Partway through, the phone locks and its screen goes dark, and Onvoice keeps listening in a live activity on the Lock Screen.');
       this.page = root.querySelector('.said div');
       this.hole = root.querySelector('.said');
       this.dock = root.querySelector('.dock');
       this.clock = root.querySelector('.now');
+      this.face = root.querySelector('.screen');
+      this.ago = root.querySelector('.ago');
+      this.heard = root.querySelector('.heard');
       try { this.lines = JSON.parse(this.getAttribute('lines')) || LINES; } catch (e) { this.lines = LINES; }
       this.sec = 0;
       this.resume = [];
@@ -298,6 +348,7 @@
     tick(s) {
       this.sec = s;
       this.clock.textContent = `Listening \u00b7 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      this.ago.textContent = this.clock.textContent;
     }
 
     say(text) {
@@ -319,21 +370,61 @@
       this.page.style.transform = `translateY(${(-100 * Math.max(0, over)) / (this.page.offsetHeight || 1)}%)`;
     }
 
+    // The lines said while it's locked show in the live activity too, word by word.
+    hear(text) {
+      this.heard.textContent = '';
+      return text.split(' ').map((w, i) => {
+        const span = document.createElement('span');
+        span.textContent = w;
+        this.heard.append(i ? ' ' : '', span);
+        return span;
+      });
+    }
+
+    // The side button: it locks, then the screen goes dark, with the live activity still running.
+    async lock() {
+      await this.wait(500);
+      this.face.classList.add('is-locked');
+      await this.wait(1300);
+      this.face.classList.add('is-dark');
+      await this.wait(1200);
+    }
+
+    // Raised to wake, then opened: the transcript has every word that was said while it was dark.
+    async unlock() {
+      await this.wait(600);
+      this.face.classList.remove('is-dark');
+      await this.wait(700);
+      this.face.classList.remove('is-locked');
+      await this.wait(1000);
+    }
+
     async talk() {
       await this.wait(500);
+      // Dark for the middle two lines.
+      const dark = Math.floor(this.lines.length / 2);
+      const light = Math.min(dark + 2, this.lines.length - 1);
       for (;;) {
-        for (const text of this.lines) {
+        for (const [n, text] of this.lines.entries()) {
+          if (n === dark && light > dark) {
+            this.heard.textContent = '';
+            await this.lock();
+          }
+          if (n === light && light > dark) await this.unlock();
+          const locked = n >= dark && n < light;
           const words = this.say(text);
+          const echo = locked ? this.hear(text) : [];
           this.follow();
-          this.dock.classList.add('is-heard');
+          this.face.classList.add('is-heard');
           for (const [i, w] of words.entries()) {
             w.classList.add('is-in');
+            if (echo[i]) echo[i].classList.add('is-in');
             if (i > 1) words[i - 2].classList.add('is-sure');
             await this.wait(130 + w.textContent.length * 24);
           }
           await this.wait(260);
           words.forEach((w) => w.classList.add('is-sure'));
-          this.dock.classList.remove('is-heard');
+          this.face.classList.remove('is-heard');
           await this.wait(820);
         }
         await this.wait(1600);
