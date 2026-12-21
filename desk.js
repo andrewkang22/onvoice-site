@@ -24,11 +24,15 @@
   ];
 
   // ---------- The camera. On the desk, x runs right, y towards you and z up. ----------
+  // TILT is how far the camera leans back from looking straight down; TURN, how far it's turned.
+  // The page can move the camera (aim(), below): the desk is drawn again from there.
   const TILT = 47;
   const TURN = -12;
   const FAR = 900;
   const rad = (d) => (d * Math.PI) / 180;
-  const [ct, st, cz, sz] = [Math.cos(rad(TILT)), Math.sin(rad(TILT)), Math.cos(rad(TURN)), Math.sin(rad(TURN))];
+  let ct, st, cz, sz;
+  const camera = (tilt, turn) => { [ct, st, cz, sz] = [Math.cos(rad(tilt)), Math.sin(rad(tilt)), Math.cos(rad(turn)), Math.sin(rad(turn))]; };
+  camera(TILT, TURN);
   const see = ([x, y, z = 0]) => {
     const a = x * cz - y * sz;
     const b = x * sz + y * cz;
@@ -44,11 +48,14 @@
   const KEYS = size(0.58, 278.9, 114.9, 10.9); // Magic Keyboard
   const MOUSE = size(0.7, 57.1, 113.5, 21.6); // Magic Mouse
   const PHONE = { ...size(1.14, 71.9, 150, 8.75), x: 100, y: 58, turn: 5, r: 13.7, edge: 3.2 }; // iPhone 18 Pro
+  // While the camera is moving, small corners are drawn with fewer points, so a frame stays quick.
+  let quick = false;
   const round = (w, d, r) => {
     const pts = [];
+    const n = quick && r < 3 ? (r < 1 ? 1 : 3) : 12;
     [[1, -1, -90], [1, 1, 0], [-1, 1, 90], [-1, -1, 180]].forEach(([sx, sy, from]) => {
-      for (let i = 0; i <= 12; i += 1) {
-        const a = rad(from + (i * 90) / 12);
+      for (let i = 0; i <= n; i += 1) {
+        const a = rad(from + (i * 90) / n);
         pts.push([sx * (w / 2 - r) + r * Math.cos(a), sy * (d / 2 - r) + r * Math.sin(a)]);
       }
     });
@@ -205,7 +212,7 @@
   .phone { opacity: var(--phone-fade, 1); }
   .rim { stroke: var(--rim); stroke-width: .55; stroke-linejoin: round; }
   .thin { stroke-width: .3; }
-  .on { position: absolute; left: 0; top: 0; transform-origin: 0 0; --eye: perspective(${FAR}u) rotateX(${TILT}deg) rotateZ(${TURN}deg); }
+  .on { position: absolute; left: 0; top: 0; transform-origin: 0 0; --eye: perspective(${FAR}u) rotateX(calc(var(--tilt, ${TILT}) * 1deg)) rotateZ(calc(var(--turn, ${TURN}) * 1deg)); }
   /* drawn at twice its size and halved by the camera, so its small type stays sharp */
   .screen { will-change: transform; --p: calc(2 * ${(PHONE.w - PHONE.edge * 2) / 390} * var(--u)); width: 390p; height: ${(PHONE.d - PHONE.edge * 2) / ((PHONE.w - PHONE.edge * 2) / 390)}p; border: 7p solid #060809; border-radius: 59p; overflow: hidden; background: var(--screenbg); color: var(--text);
     transform: var(--eye) translate3d(${PHONE.x}u, ${PHONE.y}u, ${PHONE.h}u) rotateZ(${PHONE.turn}deg) scale(.5) translate(-50%, -50%); font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -277,9 +284,11 @@
     --ease: transparent 1%, rgba(0, 0, 0, .12) 7%, rgba(0, 0, 0, .5) 15%, rgba(0, 0, 0, .88) 23%, #000 30%;
     -webkit-mask: linear-gradient(90deg, var(--ease), #000 80%, rgba(0, 0, 0, .86) 85%, rgba(0, 0, 0, .5) 90%, rgba(0, 0, 0, .12) 95%, transparent 99%), linear-gradient(var(--ease), #000 79%, rgba(0, 0, 0, .86) 83%, rgba(0, 0, 0, .5) 88.5%, rgba(0, 0, 0, .12) 94%, transparent 99%); -webkit-mask-composite: source-in;
     mask: linear-gradient(90deg, var(--ease), #000 80%, rgba(0, 0, 0, .86) 85%, rgba(0, 0, 0, .5) 90%, rgba(0, 0, 0, .12) 95%, transparent 99%), linear-gradient(var(--ease), #000 79%, rgba(0, 0, 0, .86) 83%, rgba(0, 0, 0, .5) 88.5%, rgba(0, 0, 0, .12) 94%, transparent 99%); mask-composite: intersect; }
-  :host([melt]) .desk { left: calc(63% - ${LOOKX} * var(--u)); top: calc(60% - ${LOOKY} * var(--u)); }
-  @container (max-width: 480px) { :host([melt]) .room { --u: calc(100cqw / 310); height: 330u; } :host([melt]) .desk { left: calc(57% - ${LOOKX} * var(--u)); } }
+  :host([melt]) .desk { left: calc(63% - var(--lx, ${LOOKX}) * var(--u)); top: calc(60% - var(--ly, ${LOOKY}) * var(--u)); }
+  @container (max-width: 480px) { :host([melt]) .room { --u: calc(100cqw / 310); height: 330u; } :host([melt]) .desk { left: calc(57% - var(--lx, ${LOOKX}) * var(--u)); } }
   :host(:not([running])) * { animation-play-state: paused !important; }
+  /* while the page grows the scene, the screen is drawn afresh at each size, so its type stays sharp */
+  :host([lifting]) .screen { will-change: auto; }
   @media (prefers-reduced-motion: reduce) { .wave i { animation: none !important; transform: scaleY(var(--s)); } }
   `.replace(/(-?[\d.]+)([up])(?=[\s;,)])/g, 'calc($1 * var(--$2))');
 
@@ -327,6 +336,32 @@
     }
 
     disconnectedCallback() { this.watch.disconnect(); this.run(false); }
+
+    // Move the camera: tilt 0 looks straight down, turn is about the vertical. The desk is drawn
+    // again from there, and the phone stays on the same spot in the frame.
+    // moving: true while the camera is on its way, for a lighter drawing.
+    aim(tilt = TILT, turn = TURN, moving = false) {
+      if (!this.shadowRoot) return;
+      if (Math.abs(tilt - (this.tilt ?? TILT)) < 0.05 && Math.abs(turn - (this.turn ?? TURN)) < 0.05 && moving === !!this.moving) return;
+      this.tilt = tilt;
+      this.turn = turn;
+      this.moving = moving;
+      camera(tilt, turn);
+      quick = moving;
+      const root = this.shadowRoot;
+      const draw = (sel, inner) => { root.querySelector(sel).innerHTML = (DEFS + inner).replace(/var\(--cap\)/g, 'var(--capc)'); };
+      draw('svg.table', table());
+      draw('svg.things', laptop() + keyboard() + mouse());
+      draw('svg.body', phone());
+      const [lx, ly] = see([PHONE.x, PHONE.y, PHONE.h]);
+      const desk = root.querySelector('.desk');
+      desk.style.setProperty('--lx', lx.toFixed(2));
+      desk.style.setProperty('--ly', ly.toFixed(2));
+      desk.style.setProperty('--tilt', tilt.toFixed(3));
+      desk.style.setProperty('--turn', turn.toFixed(3));
+      camera(TILT, TURN);
+      quick = false;
+    }
 
     run(on) {
       if (on === this.on) return;

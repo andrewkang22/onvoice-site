@@ -948,8 +948,8 @@ html.home {
   translate: 0 3px;
 }
 
-/* While the phone lifts off the desk (main.js), the words get the whole first screen, and there's
-   no second phone peeking in below to point at. */
+/* While the camera moves down onto the desk's phone (main.js), the words get the whole first
+   screen, and there's no second phone peeking in below to point at. */
 .is-lift .hello__first {
   --peek: 0px;
 }
@@ -958,9 +958,13 @@ html.home {
   display: none;
 }
 
-.is-lift #held .iph {
-  transform-origin: 50% 50%;
-  will-change: transform, opacity;
+.is-lift .hello {
+  overflow-x: clip; /* the scene grows past the sides as the camera comes in */
+}
+
+/* The words make way as the scene comes forward. */
+.is-lift .hello__first > .pitch {
+  opacity: calc(1 - 1.8 * var(--lift, 0));
 }
 
 .is-scrolled .peek,

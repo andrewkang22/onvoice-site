@@ -79,11 +79,12 @@ if (hello) {
   ends();
 }
 
-// ---------- Home: the desk's phone lifts off and becomes the phone below ----------
-// On wide screens the hero's desk has the phone on it. As the page scrolls, that phone fades over
-// to the real one, which rises from the desk, grows and turns to face you, until it holds still
-// as the phone of the next section: one phone the whole way, with no second one peeking in below.
-// The two move together until then, so the gap between them is measured once, at rest.
+// ---------- Home: the camera moves over the desk, down onto the phone ----------
+// On wide screens the hero's desk scene is the way in to the phone below. As the page scrolls, the
+// whole scene drops down into the middle of the frame and grows, staying in view, while the camera
+// swings up over the desk until it looks straight down on the phone. By then the phone sits exactly
+// where the next section holds its phone still, and that phone takes over, so the page goes on as
+// before. Measured once at rest; until the phone below is held still, the page and it move together.
 const liftDesk = document.querySelector('.desk--hero');
 const liftPhone = document.querySelector('#held .iph');
 if (hello && liftDesk && liftPhone && !reduceMotion) {
@@ -92,46 +93,92 @@ if (hello && liftDesk && liftPhone && !reduceMotion) {
   const wide = window.matchMedia('(min-width: 981px) and (min-height: 481px)');
   const unit = (n) => Math.min(Math.max(n, 0), 1);
   const smooth = (n) => n * n * (3 - 2 * n);
+  const TILT = 47;
+  const TURN = -12;
+  const UPRIGHT = -5; // the phone lies turned 5° on the desk, so this has it square to the frame
   const lift = {};
   let queued = false;
 
+  const rest = () => {
+    liftDesk.style.transform = '';
+    liftDesk.style.opacity = '';
+    liftDesk.style.visibility = '';
+    liftDesk.style.transformOrigin = '';
+    liftDesk.style.removeProperty('--desk-fade');
+    liftDesk.style.removeProperty('--phone-fade');
+    hello.style.removeProperty('--lift');
+    liftDesk.removeAttribute('lifting');
+    liftPhone.style.opacity = '';
+    if (liftDesk.aim) liftDesk.aim(TILT, TURN);
+  };
+
   const measure = () => {
     root.classList.toggle('is-lift', wide.matches);
-    liftPhone.style.transform = '';
-    liftPhone.style.opacity = '';
-    liftDesk.style.removeProperty('--phone-fade');
+    rest();
     lift.on = false;
-    if (!wide.matches) return;
+    if (!wide.matches || !liftDesk.aim) return;
     const screen = liftDesk.shadowRoot && liftDesk.shadowRoot.querySelector('.screen');
     if (!screen) return;
     const y = window.scrollY;
-    const desk = screen.getBoundingClientRect();
-    const phone = liftPhone.getBoundingClientRect();
+    const box = liftDesk.getBoundingClientRect();
+    // How big the phone's screen is from straight above, with the scene at its own size.
+    liftDesk.aim(0, UPRIGHT);
+    const top = screen.getBoundingClientRect();
+    liftDesk.aim(TILT, TURN);
+    const now = screen.getBoundingClientRect();
+    if (!top.width || !box.width) return;
+    // The phone keeps its spot in the scene whichever way the camera looks; grow and move about it.
+    lift.ax = now.left + now.width / 2 - box.left;
+    lift.ay = now.top + now.height / 2 - box.top;
+    lift.from = [now.left + now.width / 2, now.top + now.height / 2 + y]; // on the page
+    // Where the phone below is held still, and how far the page goes before then.
+    const glass = liftPhone.querySelector('.iph__screen') || liftPhone;
+    const g = glass.getBoundingClientRect();
     const trackTop = track.getBoundingClientRect().top + y;
     const stick = parseFloat(getComputedStyle(held).top) || 0;
-    // where the phone sits on the page before it's held still, and how far the page goes till then
-    const top = trackTop + (phone.top - held.getBoundingClientRect().top);
     lift.far = trackTop - stick;
-    if (lift.far < 40 || !desk.width) return;
-    lift.dx = desk.left + desk.width / 2 - (phone.left + phone.width / 2);
-    lift.dy = desk.top + y + desk.height / 2 - (top + phone.height / 2);
-    // lying on the desk it's tilted back 47° and turned 7°, so it shows about two thirds as tall
-    lift.scale = Math.min(desk.width / phone.width, desk.height / (phone.height * 0.7)) * 0.96;
-    lift.fade = parseFloat(getComputedStyle(liftDesk).getPropertyValue('--phone-fade')) || 1;
+    if (lift.far < 40) return;
+    lift.to = [g.left + g.width / 2, stick + (g.top - held.getBoundingClientRect().top) + g.height / 2]; // on screen
+    lift.grow = g.width / top.width;
+    liftDesk.style.transformOrigin = `${lift.ax}px ${lift.ay}px`;
+    // In the hero the scene is see-through behind the words; it comes up to full as it comes forward.
+    const css = getComputedStyle(liftDesk);
+    lift.desk = parseFloat(css.getPropertyValue('--desk-fade')) || 1;
+    lift.phone = parseFloat(css.getPropertyValue('--phone-fade')) || 1;
     lift.on = true;
+    lift.drawn = -1;
     paint();
   };
 
   const paint = () => {
     queued = false;
     if (!lift.on) return;
-    const t = unit(window.scrollY / lift.far);
+    const y = window.scrollY;
+    const t = unit(y / lift.far);
     const e = smooth(t);
-    const k = 1 - e;
-    const seen = smooth(unit(t / 0.18)); // the zoom and fade over from the desk's phone
-    liftPhone.style.opacity = seen.toFixed(3);
-    liftPhone.style.transform = t >= 1 ? '' : `translate(${(lift.dx * k).toFixed(1)}px, ${(lift.dy * k).toFixed(1)}px) perspective(1400px) rotateX(${(47 * k).toFixed(2)}deg) rotateZ(${(-7 * k).toFixed(2)}deg) scale(${(lift.scale + (1 - lift.scale) * e).toFixed(4)})`;
-    liftDesk.style.setProperty('--phone-fade', (lift.fade * (1 - seen)).toFixed(3));
+    // The camera turns over a little behind the move, so it reads as the scene coming to you first.
+    const c = smooth(unit((t - 0.08) / 0.84));
+    if (Math.abs(c - lift.drawn) > 0.006 || t === 0 || t === 1) {
+      lift.drawn = c;
+      liftDesk.aim(TILT * (1 - c), TURN + (UPRIGHT - TURN) * c, c > 0 && c < 1);
+    }
+    // Where the phone is wanted on screen, and where the page alone would have put it.
+    const x = lift.from[0] + (lift.to[0] - lift.from[0]) * e;
+    const wantY = (lift.from[1]) + (lift.to[1] - lift.from[1]) * e;
+    const dx = x - lift.from[0];
+    const dy = wantY - (lift.from[1] - y);
+    const grow = 1 + (lift.grow - 1) * e;
+    // (it keeps the stylesheet's translateY(-50%), which centres it on its spot in the hero)
+    liftDesk.style.transform = t === 0 ? '' : `translateY(-50%) translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${grow.toFixed(4)})`;
+    liftDesk.style.setProperty('--desk-fade', (lift.desk + (1 - lift.desk) * e).toFixed(3));
+    liftDesk.style.setProperty('--phone-fade', (lift.phone + (1 - lift.phone) * e).toFixed(3));
+    hello.style.setProperty('--lift', e.toFixed(3));
+    liftDesk.toggleAttribute('lifting', t > 0);
+    // At the end the phone below is in the same place, and takes over.
+    const over = smooth(unit((t - 0.9) / 0.1));
+    liftPhone.style.opacity = over.toFixed(3);
+    liftDesk.style.opacity = (1 - over).toFixed(3);
+    liftDesk.style.visibility = over >= 1 ? 'hidden' : '';
   };
 
   const queue = () => {
@@ -179,10 +226,7 @@ if (drift) {
 
   const measure = () => {
     const d = drift.getBoundingClientRect();
-    const lifted = phoneEl.style.transform;
-    phoneEl.style.transform = 'none'; // where it sits, not where the lift from the desk has it
     const p = phoneEl.getBoundingClientRect();
-    phoneEl.style.transform = lifted;
     box.w = d.width;
     box.left = p.left - d.left;
     box.right = p.right - d.left;
