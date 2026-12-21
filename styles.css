@@ -1163,8 +1163,55 @@ html:not(.js) .peek {
   margin: 0 auto clamp(72px, 11svh, 120px);
 }
 
-.about:has(+ .desk) {
-  padding-bottom: clamp(24px, 4svh, 44px);
+/* Narrow screens: "See it in action" pointing down at the desk, which comes right after the hero,
+   then the paragraph, then the phone playing on its own. */
+.seeit,
+.run {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .seeit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+    margin: 0 auto;
+    font-family: var(--serif-italic);
+    font-style: italic;
+    font-size: 21px;
+    line-height: 1.15;
+    color: var(--ink-2);
+  }
+
+  .seeit:hover {
+    color: var(--ink);
+  }
+
+  .seeit svg {
+    width: 16px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .desk--below + .about {
+    padding-top: 0;
+  }
+
+  .run {
+    display: grid;
+    justify-items: center;
+    padding: 0 var(--gutter) clamp(88px, 14svh, 152px);
+  }
+
+  .run .iph {
+    --w: min(330px, 80vw);
+  }
 }
 
 @media (min-width: 981px) {
@@ -1172,9 +1219,6 @@ html:not(.js) .peek {
     display: none;
   }
 
-  .about:has(+ .desk) {
-    padding-bottom: clamp(80px, 13svh, 144px);
-  }
 
   .hello__first {
     /* a millimetre on the desk: as large as fits between the greeting and the phone */

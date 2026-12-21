@@ -135,7 +135,8 @@
 }
 
 /* The dot iOS lights beside the camera while an app is using the microphone. */
-.hello__phone .is-mic .p-island::after {
+.hello__phone .is-mic .p-island::after,
+.run .is-mic .p-island::after {
   content: "";
   position: absolute;
   right: calc(13 * var(--u));
