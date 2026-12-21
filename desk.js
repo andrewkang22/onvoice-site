@@ -6,7 +6,8 @@
    It stands alone: this one file, no libraries, no images, its styles kept to itself.
      <script src="desk.js" defer></script>
      <onvoice-desk></onvoice-desk>
-   Optional: theme="light" or "dark" (otherwise it follows the system); melt, to come in close on
+   Optional: theme="light" or "dark" (otherwise it follows the page: dark only when <html> has
+   data-theme="dark", which the site keeps switched off); melt, to come in close on
    the phone and let all four edges fade into the page; and lines='["First thing said.", "Then
    this."]' for other words.
    It fills the width it's given, and only runs while it's on screen. */
@@ -193,7 +194,6 @@
     --well: #cdd4d5; --capside: #c3cbcc; --capc: #f1f4f4; --pad: #e4e9e9;
     --glow: #fff; --leg: #a9b4b6; --shade: #5f7072; --rim: rgba(255, 255, 255, .85); --f1: #08090a; --f2: #2a2f31; --f3: #3b4244; --bez: #939ea0; --keywell: #a9b3b5; --key: #bcc5c7; --black: #060809;
     --screenbg: #fff; --text: #0f1617; --text2: #69777a; --teal: #00788a; --card: #fff; --edge: rgba(15, 40, 44, .11); --fill: #dfe6e7; --btn: #141b1c; --onbtn: #fff; }
-  @media (prefers-color-scheme: dark) { :host(:not([theme="light"])) { ${DARK} } }
   :host([theme="dark"]) { ${DARK} }
   .room { --wide: 548; --at: 20; --u: min(calc(100cqw / var(--wide)), max(calc(96svh / 446), 1.75px)); position: relative; height: 446u; overflow: hidden;
     -webkit-mask: linear-gradient(#000 calc(100% - 40u), transparent); mask: linear-gradient(#000 calc(100% - 40u), transparent); }
@@ -303,6 +303,7 @@
       const root = this.attachShadow({ mode: 'open' });
       root.innerHTML = HTML.replace(/var\(--cap\)/g, 'var(--capc)');
       if (!this.hasAttribute('role')) this.setAttribute('role', 'img');
+      if (!this.hasAttribute('theme') && document.documentElement.dataset.theme === 'dark') this.setAttribute('theme', 'dark');
       if (!this.hasAttribute('aria-label')) this.setAttribute('aria-label', 'An iPhone on a desk, beside a laptop, a keyboard and a mouse. Onvoice is recording on it, and what\u2019s said in the room appears on its screen line by line. Partway through, the phone locks and its screen goes dark, and Onvoice keeps listening in a live activity on the Lock Screen.');
       this.page = root.querySelector('.said div');
       this.hole = root.querySelector('.said');

@@ -60,40 +60,43 @@
   --r-xl: 28px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --nav: 72px;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #101415;
-    --wall: #161b1c;
-    --card: #191f20;
-    --hairline: rgba(220, 240, 242, 0.09);
-    --divider: rgba(220, 240, 242, 0.1);
-    --fill: #20282a;
-    --fill-strong: #263031;
-    --ink: #eaf0f0;
-    --ink-2: #9aa6a7;
-    --ink-3: #7d898a;
-    --ink-dim: #4f5a5b;
-    --btn: #eaf0f0;
-    --on-btn: #0f1617;
-    --teal: #3ccfe4;
-    --teal-ink: #3ccfe4;
-    --teal-bed: rgba(60, 207, 228, 0.16);
-    --orb: #3ccfe4;
-    --orb-light: #86e8f4;
-    --orb-deep: #1a9fb4;
-    --on-orb: #032a31;
-    --lit: #2fc3d9;
-    --on-lit: #04252a;
-    --orb-shadow: 0 10px 30px rgba(60, 207, 228, 0.22);
-    --app-bg: #101415;
-    --glass: #1c2324;
-    --glass-edge: rgba(220, 240, 242, 0.12);
-    --tint: rgba(220, 240, 242, 0.1);
-    --la: #101415;
-    --notif: #262f30;
-  }
+/* Dark mode is switched off: the site is light for everyone, whatever their system is set to,
+   because the light look fits the friendly, private pitch. Its colours are kept up to date here,
+   and putting data-theme="dark" on <html> turns it back on (desk.js follows the same switch). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101415;
+  --wall: #161b1c;
+  --card: #191f20;
+  --hairline: rgba(220, 240, 242, 0.09);
+  --divider: rgba(220, 240, 242, 0.1);
+  --fill: #20282a;
+  --fill-strong: #263031;
+  --ink: #eaf0f0;
+  --ink-2: #9aa6a7;
+  --ink-3: #7d898a;
+  --ink-dim: #4f5a5b;
+  --btn: #eaf0f0;
+  --on-btn: #0f1617;
+  --teal: #3ccfe4;
+  --teal-ink: #3ccfe4;
+  --teal-bed: rgba(60, 207, 228, 0.16);
+  --orb: #3ccfe4;
+  --orb-light: #86e8f4;
+  --orb-deep: #1a9fb4;
+  --on-orb: #032a31;
+  --lit: #2fc3d9;
+  --on-lit: #04252a;
+  --orb-shadow: 0 10px 30px rgba(60, 207, 228, 0.22);
+  --app-bg: #101415;
+  --glass: #1c2324;
+  --glass-edge: rgba(220, 240, 242, 0.12);
+  --tint: rgba(220, 240, 242, 0.1);
+  --la: #101415;
+  --notif: #262f30;
 }
 
 *,
@@ -1087,12 +1090,10 @@ html:not(.js) .peek {
   margin-top: clamp(28px, 4.5svh, 44px);
 }
 
-/* On black, the two big lines are plain white. */
-@media (prefers-color-scheme: dark) {
-  .words-first .hello__title,
-  .words-first .pitch__line {
-    color: #fff;
-  }
+/* On black, the two big lines are plain white (only while dark mode is switched on). */
+[data-theme="dark"] .words-first .hello__title,
+[data-theme="dark"] .words-first .pitch__line {
+  color: #fff;
 }
 
 /* The desk scene (desk.js). In the hero it lies behind the words, to their left; where there's no
