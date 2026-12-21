@@ -948,6 +948,21 @@ html.home {
   translate: 0 3px;
 }
 
+/* While the phone lifts off the desk (main.js), the words get the whole first screen, and there's
+   no second phone peeking in below to point at. */
+.is-lift .hello__first {
+  --peek: 0px;
+}
+
+.is-lift .peek {
+  display: none;
+}
+
+.is-lift #held .iph {
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
 .is-scrolled .peek,
 html:not(.js) .peek {
   opacity: 0;
