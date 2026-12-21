@@ -104,6 +104,8 @@ if (hello && liftDesk && liftPhone && !reduceMotion) {
     liftDesk.style.opacity = '';
     liftDesk.style.visibility = '';
     liftDesk.style.transformOrigin = '';
+    ['position', 'top', 'left', 'width'].forEach((k) => { liftDesk.style[k] = ''; });
+    lift.holding = false;
     liftDesk.style.removeProperty('--desk-fade');
     liftDesk.style.removeProperty('--phone-fade');
     hello.style.removeProperty('--lift');
@@ -142,6 +144,14 @@ if (hello && liftDesk && liftPhone && !reduceMotion) {
     if (lift.far < 40 || !g.width) return;
     lift.to = [g.left + g.width / 2, stick + (g.top - held.getBoundingClientRect().top) + g.height / 2]; // on screen
     lift.grow = (g.width * 402) / 426 / top.width;
+    // While the spot is held still, the scene is pinned to the screen (position: fixed) with one
+    // transform that doesn't change, so nothing moves under the arrows as the page scrolls.
+    lift.pin = {
+      top: `${(box.top + y + box.height / 2 - lift.far).toFixed(2)}px`,
+      left: `${box.left.toFixed(2)}px`,
+      width: `${box.width.toFixed(2)}px`,
+      transform: `translateY(-50%) translate(${(lift.to[0] - lift.from[0]).toFixed(2)}px, ${(lift.to[1] - lift.from[1] + lift.far).toFixed(2)}px) scale(${lift.grow.toFixed(4)})`,
+    };
     liftDesk.style.transformOrigin = `${lift.ax}px ${lift.ay}px`;
     // In the hero the scene is see-through behind the words; it comes up to full as it comes forward.
     const css = getComputedStyle(liftDesk);
@@ -172,9 +182,17 @@ if (hello && liftDesk && liftPhone && !reduceMotion) {
     const dx = x - lift.from[0];
     const dy = wantY - (lift.from[1] - y);
     const grow = 1 + (lift.grow - 1) * e;
+    const holding = t >= 1 && gone === 0;
+    if (holding !== lift.holding) {
+      lift.holding = holding;
+      ['position', 'top', 'left', 'width'].forEach((k) => { liftDesk.style[k] = holding ? (k === 'position' ? 'fixed' : lift.pin[k]) : ''; });
+    }
     // (it keeps the stylesheet's translateY(-50%), which centres it on its spot in the hero)
-    liftDesk.style.transform = t === 0 ? '' : `translateY(-50%) translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${grow.toFixed(4)})`;
-    liftDesk.style.setProperty('--desk-fade', (lift.desk + (1 - lift.desk) * e).toFixed(3));
+    if (holding) liftDesk.style.transform = lift.pin.transform;
+    else liftDesk.style.transform = t === 0 ? '' : `translateY(-50%) translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${grow.toFixed(4)})`;
+    // Once the phone is in place, the desk around it fades back, so the phone and the arrows stand alone.
+    const settled = smooth(unit((y - lift.far) / (window.innerHeight * 0.3)));
+    liftDesk.style.setProperty('--desk-fade', ((lift.desk + (1 - lift.desk) * e) * (1 - 0.75 * settled)).toFixed(3));
     liftDesk.style.setProperty('--phone-fade', (lift.phone + (1 - lift.phone) * e).toFixed(3));
     hello.style.setProperty('--lift', e.toFixed(3));
     liftDesk.toggleAttribute('lifting', t > 0);

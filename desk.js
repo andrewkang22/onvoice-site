@@ -248,9 +248,11 @@
   .is-locked .bar b { opacity: 0; }
   .is-locked .home { background: #fff; }
   .is-dark .home { opacity: 0; }
-  .lock { position: absolute; z-index: 1; inset: 0; overflow: hidden; background: #000; color: #fff; opacity: 0; visibility: hidden; transform: scale(1.06);
-    transition: opacity .55s, transform .8s cubic-bezier(.2, .7, .2, 1), visibility 0s .8s; }
-  .is-locked .lock { opacity: 1; visibility: visible; transform: none; transition: opacity .55s, transform .8s cubic-bezier(.2, .7, .2, 1); }
+  /* rounded and clipped to the glass itself (the screen's 59 less its 7 of bezel), and never scaled,
+     so no corner of the black can show past the phone */
+  .lock { position: absolute; z-index: 1; inset: 0; overflow: hidden; border-radius: 52p; clip-path: inset(0 round 52p); background: #000; color: #fff; opacity: 0; visibility: hidden;
+    transition: opacity .55s, visibility 0s .55s; }
+  .is-locked .lock { opacity: 1; visibility: visible; transition: opacity .55s; }
   .date, .big { position: relative; margin: 0; text-align: center; font-weight: 600; transition: opacity 1.2s; }
   .date { margin-top: 82p; font-size: 20p; line-height: 25p; opacity: .92; }
   .big { font-size: 100p; line-height: 100p; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
